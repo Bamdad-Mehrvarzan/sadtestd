@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="it" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout/base :: head('PICUS - Mappa della rete')}"><title>PICUS - Mappa della rete</title></head>
+<body>
+<nav th:replace="~{layout/base :: navbar}"></nav>
+<main class="container mb-5 banco-map-page" id="main-content">
+    <header class="workspace-heading">
+        <div><p class="eyebrow">PICUS · Rete solidale</p><h1 id="map-title">Mappa della rete</h1><p class="text-muted mb-0">Esplora le sedi delle OPT in Campania. Seleziona un segnaposto per consultarne i dettagli.</p></div>
+    </header>
+    <section class="card banco-network-map geo-results" id="trova-aiuto" aria-labelledby="map-title" data-map-only>
+        <div class="card-body">
+            <div class="public-search-unified">
+                <form id="public-search-form" class="public-search-form" action="#trova-aiuto">
+                    <label for="public-search" class="public-search-label">Cerca sulla mappa</label>
+                    <div class="public-search-wrap">
+                        <input id="public-search" type="search" placeholder="Comune, nome o codice OPT" class="public-search" autocomplete="off" role="combobox" aria-autocomplete="list" aria-controls="public-comuni-dropdown" aria-expanded="false" aria-describedby="public-search-help">
+                        <div id="public-comuni-dropdown" class="public-comuni-dropdown" role="listbox" aria-label="Comuni suggeriti" hidden></div>
+                    </div>
+                    <button type="submit" class="btn btn-primary">Cerca OPT</button>
+                    <button type="button" id="public-location" class="btn btn-outline-primary">Usa la mia posizione</button>
+                    <p id="public-search-help">Scegli un comune per visualizzare le distanze dalle sedi delle OPT.</p>
+                    <p id="public-location-status" role="status" aria-live="polite"></p>
+                </form>
+            </div>
+            <div class="banco-map-filters">
+                <div class="d-flex align-items-center gap-2 flex-wrap" id="radius-btn-group" role="group" aria-label="Distanza dalle sedi OPT">
+                    <span class="small fw-semibold text-muted">Distanza in linea d’aria:</span>
+                    <button type="button" class="btn btn-sm radius-pill active" data-radius="all">Tutte le distanze</button>
+                    <button type="button" class="btn btn-sm radius-pill" data-radius="15">Entro 15 km</button>
+                    <button type="button" class="btn btn-sm radius-pill" data-radius="25">Entro 25 km</button>
+                    <button type="button" class="btn btn-sm radius-pill" data-radius="50">Entro 50 km</button>
+                </div>
+                <div id="active-comune-chip" style="display:none"><span class="badge bg-light text-dark border rounded-pill p-2"><strong id="active-comune-name"></strong><button type="button" class="btn-close ms-2" id="clear-comune-btn" aria-label="Rimuovi filtro comune"></button></span></div>
+            </div>
+            <p id="public-count" role="status" aria-live="polite" th:text="${#lists.size(publicOffices) + ' OPT con sede localizzata'}"></p>
+            <div class="campania-map" data-mode="public" th:attr="data-boundary=@{/geo/campania.csv},data-context=@{/geo/italy-context.json}">
+                <div class="geo-map-toolbar"><button type="button" class="btn btn-light btn-sm" data-map-zoom="reset">Tutta la Campania</button><button type="button" class="btn btn-light btn-sm" data-map-expand>Espandi</button></div>
+                <div id="banco-network-map" class="geo-map-canvas" aria-label="Mappa delle sedi OPT in Campania"></div>
+                <p role="status" class="geo-map-message small">Caricamento mappa…</p>
+            </div>
+            <p class="banco-map-legend"><span class="banco-map-pin-key" aria-hidden="true"></span>Sedi OPT · I segnaposto raggruppano le organizzazioni nella stessa posizione. Le sedi dimostrative sono indicate nelle schede.</p>
+            <div id="public-office-list" hidden>
+                <article th:each="org : ${publicOffices}" class="public-office geo-provider"
+                         th:attr="data-code=${org.id},data-name=${org.name},data-address=${org.office.address + ', ' + org.office.postcode + ' ' + org.office.city},data-city=${org.office.city},data-lat=${org.office.latitude},data-lon=${org.office.longitude},data-demo=${org.office.demo},data-profile-url=@{/requests(section='organizations',organization=${org.id})}">
+                    <h3 th:text="${org.name}"></h3>
+                </article>
+            </div>
+            <noscript><p class="alert alert-info mb-0">Attiva JavaScript per usare la mappa. Puoi consultare le sedi nella sezione <a th:href="@{/requests(section='organizations')}">Organizzazioni e operatori</a>.</p></noscript>
+        </div>
+    </section>
+</main>
+<div th:replace="~{layout/base :: scripts}"></div>
+<script th:src="@{/js/campania-comuni.js}" defer></script>
+<script th:src="@{/js/public-home.js}" defer></script>
+</body></html>

@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="it" xmlns:th="http://www.thymeleaf.org"><body>
+<div th:fragment="fields(prefix, settings)" data-appointment-fields class="appointment-settings-fields">
+    <fieldset class="mb-3">
+        <legend class="form-label small fw-semibold">Modalità abituali</legend>
+        <div class="appointment-mode-choices">
+            <label class="appointment-mode-choice" th:for="${prefix + '-online'}">
+                <input type="checkbox" name="onlineAvailable" value="true" data-appointment-mode="ONLINE" th:id="${prefix + '-online'}" th:checked="${settings != null and settings.onlineAvailable}">
+                <span><strong>Online</strong><small>Tramite piattaforma e link</small></span>
+            </label>
+            <label class="appointment-mode-choice" th:for="${prefix + '-in-person'}">
+                <input type="checkbox" name="inPersonAvailable" value="true" data-appointment-mode="IN_SEDE" th:id="${prefix + '-in-person'}" th:checked="${settings == null or settings.inPersonAvailable}">
+                <span><strong>In sede</strong><small>Presso l'indirizzo indicato</small></span>
+            </label>
+        </div>
+    </fieldset>
+    <div data-appointment-panel="ONLINE">
+        <label class="form-label small w-100" th:for="${prefix + '-platform'}">Piattaforma predefinita (facoltativa)
+            <input name="platform" maxlength="120" class="form-control" placeholder="Es. Google Meet, Microsoft Teams, Zoom" th:id="${prefix + '-platform'}" th:value="${settings != null ? settings.platform : ''}">
+        </label>
+        <label class="form-label small w-100" th:for="${prefix + '-url'}">Link predefinito (facoltativo)
+            <input name="meetingUrl" type="url" maxlength="1000" class="form-control" placeholder="https://…" th:id="${prefix + '-url'}" th:value="${settings != null ? settings.meetingUrl : ''}">
+        </label>
+        <p class="small text-muted">Piattaforma e link restano un promemoria interno. Concorda i dettagli dell’incontro direttamente con l’assistito tramite i recapiti del ticket.</p>
+    </div>
+    <div data-appointment-panel="IN_SEDE">
+        <label class="form-label small w-100" th:for="${prefix + '-address'}">Indirizzo per gli appuntamenti (facoltativo)
+            <textarea name="address" maxlength="500" rows="2" class="form-control" placeholder="Es. indirizzo abituale da consultare per gli appuntamenti" th:id="${prefix + '-address'}" th:text="${settings != null ? settings.address : ''}"></textarea>
+        </label>
+    </div>
+</div>
+<div th:fragment="editor(prefix, organizationId, measureCode, settings)">
+    <details class="appointment-offering-editor mt-2">
+        <summary class="small fw-semibold">Promemoria della tua organizzazione</summary>
+        <form class="mt-3" method="post" th:action="@{'/requests/organizations/' + ${organizationId} + '/appointment-settings'}">
+            <input type="hidden" name="measureCode" th:value="${measureCode}">
+            <div th:replace="~{requests/appointment-settings :: fields(${prefix}, ${settings})}"></div>
+            <button type="submit" class="btn btn-outline-primary btn-sm">Salva promemoria</button>
+        </form>
+    </details>
+</div>
+</body></html>

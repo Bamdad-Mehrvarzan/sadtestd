@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="it" xmlns:th="http://www.thymeleaf.org"><body>
+<section th:fragment="workflow-bar" th:if="${currentUser.banco}" class="banco-workflow" aria-label="Fasi e azioni del Banco" th:data-workflow-state="${bancoWorkflow.state}">
+    <ol class="banco-workflow-steps" aria-label="Fasi del ticket">
+        <li th:each="step : ${bancoWorkflow.steps}" class="banco-workflow-step" th:classappend="${'is-' + step.state}" th:attr="aria-current=${step.state == 'current' ? 'step' : null}">
+            <span class="banco-workflow-dot" aria-hidden="true" th:text="${step.state == 'done' ? '✓' : step.number}"></span>
+            <span th:text="${step.label}"></span>
+        </li>
+    </ol>
+    <div class="banco-workflow-actions">
+        <div class="banco-workflow-recipient">
+            <span class="ticket-label" th:text="${request.assignedProviderOptId == null ? 'OPT richiedente' : (request.assignmentStatus.name() == 'RIFIUTATO' ? 'Rifiutato da:' : 'Erogatore incaricato')}"></span>
+            <div th:if="${request.assignedProviderOptId != null}"><strong th:text="${assignmentRecipient != null ? assignmentRecipient.name : 'Erogatore non presente in anagrafica'}"></strong> <span class="badge-org" th:text="${request.assignedProviderOptId}"></span></div>
+            <div th:if="${request.assignedProviderOptId == null}"><strong th:text="${requesterOrganization != null ? requesterOrganization.name : request.optId}"></strong> <span class="badge-org" th:text="${request.optId}"></span></div>
+            <p th:if="${request.providerResponseNotes != null}" class="small text-muted mt-2 mb-0">Motivo del rifiuto: <span th:text="${request.providerResponseNotes}"></span></p>
+        </div>
+        <div class="banco-workflow-buttons">
+            <button th:if="${!request.status.final and request.assignedProviderOptId != null and request.assignmentStatus.name() != 'RIFIUTATO'}" type="button" class="btn btn-outline-primary ticket-manage-button" th:disabled="${!request.assignmentEditable}" th:attr="title=${!request.assignmentEditable ? 'Incarico bloccato: appuntamento già confermato' : null}" data-bs-toggle="collapse" data-bs-target="#banco-management-actions" aria-expanded="false" aria-controls="banco-management-actions">Gestisci incarico</button>
+            <form th:if="${bancoWorkflow.state == 'INVIATA'}" method="post" th:action="@{'/requests/' + ${request.id} + '/start-review'}">
+                <button type="submit" class="btn btn-primary banco-primary-action">Prendi in carico</button>
+            </form>
+            <button th:if="${bancoWorkflow.state == 'DA_ASSEGNARE' or bancoWorkflow.state == 'DA_RIASSEGNARE'}" type="button" class="btn btn-primary banco-primary-action" data-bs-toggle="modal" data-bs-target="#ticket-management" aria-controls="ticket-management" aria-haspopup="dialog" th:text="${bancoWorkflow.state == 'DA_RIASSEGNARE' ? 'Riassegna erogatore' : 'Assegna erogatore'}"></button>
+            <button th:if="${bancoWorkflow.state == 'IN_ATTESA'}" type="button" class="btn btn-secondary banco-primary-action" disabled>In attesa dell'erogatore</button>
+            <button th:if="${!request.status.final}" type="button" class="btn ticket-appointment-button"
+                    th:classappend="${request.appointmentEditable and !request.readyToComplete ? 'btn-primary banco-primary-action' : 'btn-outline-primary'}"
+                    th:disabled="${!request.appointmentEditable}" data-bs-toggle="modal" data-bs-target="#appointmentModal"
+                    th:text="${request.appointment != null ? 'Modifica appuntamento' : 'Inserisci appuntamento'}"></button>
+            <span th:if="${request.status.final}" class="banco-workflow-ended" th:text="${request.status.name() == 'COMPLETATA' ? 'Ticket completato' : 'Ticket chiuso'}"></span>
+        </div>
+    </div>
+    <div class="banco-workflow-next" id="banco-workflow-help">
+        <p class="ticket-next-step mb-0" th:text="${request.nextStepLabel}"></p>
+        <p th:if="${bancoWorkflow.state == 'IN_ATTESA'}" class="small text-muted mt-1 mb-0">Solo l'OPT o l'operatore destinatario può accettare o rifiutare l'incarico.</p>
+    </div>
+    <div id="banco-management-actions" class="collapse" th:if="${request.assignmentEditable and request.assignedProviderOptId != null and request.assignmentStatus.name() != 'RIFIUTATO'}">
+        <div class="banco-management-menu">
+            <button type="button" class="btn btn-outline-primary" data-bs-toggle="modal" data-bs-target="#ticket-management" aria-controls="ticket-management" aria-haspopup="dialog">Cambia erogatore</button>
+            <button type="button" class="btn ticket-revoke-action" data-bs-toggle="collapse" data-bs-target="#revoke-panel" aria-expanded="false" aria-controls="revoke-panel">Revoca incarico</button>
+        </div>
+    </div>
+    <div id="revoke-panel" class="collapse" th:if="${request.assignmentEditable and request.assignedProviderOptId != null and request.assignmentStatus.name() != 'RIFIUTATO'}">
+        <div class="banco-workflow-form">
+            <h2 class="h6">Revoca incarico</h2>
+            <p class="small text-muted">Il ticket resta aperto con lo stesso codice. L'eventuale appuntamento viene annullato e mantenuto nello storico.</p>
+            <form method="post" th:action="@{'/requests/' + ${request.id} + '/revoke-assignment'}">
+                <label for="revokeReason" class="form-label small">Motivo della revoca</label>
+                <textarea id="revokeReason" name="reason" rows="2" maxlength="1000" required class="form-control mb-3"></textarea>
+                <button type="submit" class="btn btn-outline-warning">Revoca incarico e mantieni aperto il ticket</button>
+            </form>
+        </div>
+    </div>
+
+</section>
+</body></html>

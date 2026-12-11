@@ -1,0 +1,1204 @@
+/* ==========================================================================
+   PICUS - Design System & Custom Stylesheet
+   Driver architetturali: ADR1 (Web Monolith), ADR2 (Server-Side UI / No Node build)
+   Palette: Istituzionale, neutra, contrasti calibrati, zero rumore visivo
+   ========================================================================== */
+
+:root {
+    --picus-navy: #1E293B;
+    --picus-primary: #1E40AF;
+    --picus-primary-hover: #1D4ED8;
+    --picus-primary-subtle: #EEF2FF;
+    --picus-border: #E2E8F0;
+    --picus-card-header-bg: #FFFFFF;
+    --picus-bg-subtle: #F8FAFC;
+    --picus-text-dark: #0F172A;
+    --picus-text-muted: #64748B;
+    
+    /* Semantica stati (QS-06) */
+    --status-inviata-bg: #E0E7FF;
+    --status-inviata-color: #3730A3;
+    --status-prog-bg: #FEF3C7;
+    --status-prog-color: #92400E;
+    --status-comp-bg: #DCFCE7;
+    --status-comp-color: #166534;
+    --status-annullata-bg: #F1F5F9;
+    --status-annullata-color: #475569;
+    --status-rifiutata-bg: #FEE2E2;
+    --status-rifiutata-color: #991B1B;
+}
+
+body {
+    background-color: #F8FAFC !important;
+    color: var(--picus-text-dark);
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    -webkit-font-smoothing: antialiased;
+}
+
+/* --- Navbar Semplificata con Avatar Minimale (Idea 2) --- */
+.picus-navbar {
+    background-color: var(--picus-navy);
+    box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.1), 0 1px 2px -1px rgba(0, 0, 0, 0.1);
+    padding: 0.65rem 0;
+}
+
+.picus-navbar .navbar-brand {
+    font-size: 1.25rem;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    color: #FFFFFF !important;
+}
+
+.picus-user-avatar {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    background-color: #334155;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    color: #F8FAFC;
+    font-size: 0.825rem;
+    font-weight: 700;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    text-transform: uppercase;
+}
+
+.picus-user-menu {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+    padding: 0.25rem 0.6rem;
+    border-radius: 0.5rem;
+    background-color: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.picus-user-menu .user-name {
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: #FFFFFF;
+    line-height: 1.2;
+}
+
+.picus-user-menu .user-subtitle {
+    font-size: 0.725rem;
+    color: #94A3B8;
+    line-height: 1.2;
+}
+
+.picus-btn-logout {
+    border-radius: 0.375rem;
+    padding: 0.28rem 0.65rem;
+    font-size: 0.775rem;
+    color: #CBD5E1;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    transition: all 0.15s ease;
+}
+
+.picus-btn-logout:hover {
+    background-color: rgba(255, 255, 255, 0.15);
+    color: #FFFFFF;
+    border-color: rgba(255, 255, 255, 0.35);
+}
+
+.picus-btn-logout:hover {
+    background-color: rgba(255, 255, 255, 0.15);
+    color: #FFFFFF;
+    border-color: rgba(255, 255, 255, 0.4);
+}
+
+/* --- Card & Riquadri Uniformi --- */
+.card {
+    border: 1px solid var(--picus-border) !important;
+    border-radius: 0.625rem;
+    background-color: #FFFFFF;
+    box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.04), 0 1px 2px 0 rgba(0, 0, 0, 0.02) !important;
+}
+
+.card-header {
+    background-color: var(--picus-card-header-bg) !important;
+    border-bottom: 1px solid var(--picus-border) !important;
+    color: var(--picus-text-dark) !important;
+    padding: 0.875rem 1.25rem !important;
+}
+
+.card-header h5 {
+    font-size: 1rem;
+    font-weight: 600;
+    color: var(--picus-text-dark);
+}
+
+/* Modali con testata pulita */
+.modal-header {
+    background-color: #FFFFFF !important;
+    color: var(--picus-text-dark) !important;
+    border-bottom: 1px solid var(--picus-border) !important;
+}
+
+.modal-header .btn-close {
+    filter: none !important;
+}
+
+/* --- Pulsanti Istituzionali --- */
+.btn-primary {
+    background-color: var(--picus-primary) !important;
+    border-color: var(--picus-primary) !important;
+    font-weight: 500;
+}
+
+.btn-primary:hover {
+    background-color: var(--picus-primary-hover) !important;
+    border-color: var(--picus-primary-hover) !important;
+}
+
+.btn-outline-primary {
+    color: var(--picus-primary) !important;
+    border-color: var(--picus-primary) !important;
+}
+
+.btn-outline-primary:hover {
+    background-color: var(--picus-primary) !important;
+    color: #FFFFFF !important;
+}
+
+/* --- Badge di Stato Semantici (QS-06) --- */
+.badge-status {
+    font-size: 0.775rem;
+    font-weight: 600;
+    padding: 0.35rem 0.65rem;
+    border-radius: 0.375rem;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
+    letter-spacing: 0.01em;
+}
+
+.badge-status-inviata {
+    background-color: var(--status-inviata-bg);
+    color: var(--status-inviata-color);
+    border: 1px solid rgba(55, 48, 163, 0.2);
+}
+
+.badge-status-programmazione {
+    background-color: var(--status-prog-bg);
+    color: var(--status-prog-color);
+    border: 1px solid rgba(146, 64, 14, 0.2);
+}
+
+.badge-status-completata {
+    background-color: var(--status-comp-bg);
+    color: var(--status-comp-color);
+    border: 1px solid rgba(22, 101, 52, 0.2);
+}
+
+.badge-status-appuntamento {
+    background-color:#dcf3df;
+    color:#1d6534;
+    border:1px solid #95c49d;
+}
+
+.badge-status-annullata {
+    background-color: var(--status-annullata-bg);
+    color: var(--status-annullata-color);
+    border: 1px solid rgba(71, 85, 105, 0.2);
+}
+
+.badge-status-rifiutata {
+    background-color: var(--status-rifiutata-bg);
+    color: var(--status-rifiutata-color);
+    border: 1px solid rgba(153, 27, 27, 0.2);
+}
+
+/* --- Badge Entita & Codici --- */
+.badge-code {
+    background-color: #F1F5F9;
+    color: #334155;
+    font-weight: 600;
+    font-size: 0.775rem;
+    padding: 0.25rem 0.5rem;
+    border: 1px solid #CBD5E1;
+    border-radius: 0.375rem;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+}
+
+.badge-org {
+    background-color: #EEF2F6;
+    color: #1E293B;
+    font-weight: 600;
+    font-size: 0.775rem;
+    padding: 0.25rem 0.5rem;
+    border: 1px solid #CBD5E1;
+    border-radius: 0.375rem;
+}
+
+/* --- Tabelle --- */
+.table {
+    margin-bottom: 0;
+}
+
+.table thead th {
+    background-color: #F8FAFC;
+    color: #475569;
+    font-size: 0.775rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    border-bottom: 1px solid var(--picus-border);
+    padding: 0.75rem 1rem;
+}
+
+.table tbody td {
+    padding: 0.85rem 1rem;
+    color: var(--picus-text-dark);
+    font-size: 0.875rem;
+    border-bottom: 1px solid var(--picus-border);
+}
+
+.table-hover tbody tr:hover {
+    background-color: #F8FAFC;
+}
+
+/* --- Empty States Puliti ed Accoglienti --- */
+.picus-empty-state {
+    padding: 3rem 1.5rem;
+    text-align: center;
+}
+
+.picus-empty-state-icon {
+    width: 48px;
+    height: 48px;
+    margin: 0 auto 1rem auto;
+    color: #94A3B8;
+}
+
+.picus-empty-state-title {
+    font-size: 0.95rem;
+    font-weight: 600;
+    color: #334155;
+    margin-bottom: 0.25rem;
+}
+
+.picus-empty-state-text {
+    font-size: 0.825rem;
+    color: var(--picus-text-muted);
+    max-width: 420px;
+    margin: 0 auto 1.25rem auto;
+}
+
+/* Workspace: gerarchia, leggibilitÃ  e controlli adatti anche a schermi piccoli. */
+html { scroll-padding-top: 1.5rem; }
+body { line-height: 1.55; }
+[hidden] { display: none !important; }
+.workspace-heading { display: flex; justify-content: space-between; align-items: center; gap: 1.5rem; margin: .25rem 0 1.75rem; }
+.workspace-heading h1 { font-size: clamp(1.6rem, 3vw, 2.1rem); font-weight: 700; letter-spacing: -.035em; margin-bottom: .4rem; }
+.eyebrow { color: var(--picus-primary); text-transform: uppercase; font-size: .7rem; font-weight: 700; letter-spacing: .12em; margin-bottom: .45rem; }
+.overview-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; margin-bottom: 1.25rem; }
+.overview-card { background: white; border: 1px solid var(--picus-border); border-radius: .8rem; padding: 1.1rem 1.25rem; display: flex; flex-direction: column; text-align: left; color: var(--picus-text-dark); text-decoration: none; transition: border-color .15s, box-shadow .15s; }
+.overview-card:hover { border-color: #93a8e7; box-shadow: 0 4px 14px #1e40af0b; color: var(--picus-text-dark); }
+.overview-card span { font-size: .85rem; font-weight: 600; }
+.overview-card strong { font-size: 2rem; letter-spacing: -.04em; line-height: 1.4; }
+.overview-card small { font-size: .75rem; color: #52637a; }
+.overview-card-incoming { background: #eef3ff; border-color: #d1dcfa; }
+.overview-card-incoming strong { color: #294da5; }
+.overview-card-progress { background: #fffbef; border-color: #f0e3ba; }
+.overview-card-progress strong { color: #8a5b12; }
+.section-nav { display: flex; gap: .4rem; flex-wrap: wrap; margin: 0 0 1.5rem; border-bottom: 1px solid var(--picus-border); padding-bottom: .75rem; }
+.section-nav a { text-decoration: none; color: #475569; padding: .5rem .8rem; border-radius: .45rem; font-size: .85rem; font-weight: 600; }
+.section-nav a:hover, .section-nav a:focus-visible { color: var(--picus-primary); background: #eaf0ff; }
+.section-nav a:first-child { background: var(--picus-navy); color: white; }
+.section-title { font-size: 1rem; font-weight: 650; margin: 0; }
+.section-description { margin: .3rem 0 0; color: #64748b; font-size: .8rem; }
+.table-toolbar { display: flex; gap: 1rem; align-items: end; padding: 1rem 1.25rem; background: #fff; }
+.table-toolbar .search-field { flex: 1; max-width: 31rem; }
+.table-toolbar label { display: block; font-size: .75rem; font-weight: 600; color: #475569; margin-bottom: .35rem; }
+.table-toolbar .form-select { min-width: 13rem; }
+.table tbody td { padding: .75rem 1rem; }
+.table thead th { font-size: .69rem; padding: .7rem 1rem; letter-spacing: .045em; }
+.table-actions { white-space: nowrap; min-width: 190px; }
+.table-actions form { display: inline-block !important; }
+.table .badge-code { display: inline-block; max-width: 11rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; vertical-align: middle; }
+.badge-status { white-space: nowrap; font-size: .72rem; border-radius: 2rem; padding: .3rem .6rem; }
+.table-pagination { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: .75rem; padding: .85rem 1.25rem; border-top: 1px solid var(--picus-border); font-size: .77rem; color: #52637a; }
+.table-pagination nav { display: flex; gap: .75rem; align-items: center; }
+.filter-empty { padding: 2rem !important; text-align: center; color: #64748b !important; }
+.btn { border-radius: .45rem; min-height: 36px; }
+.btn-sm { font-size: .8rem; }
+.form-control, .form-select { min-height: 40px; border-color: #cbd5e1; border-radius: .45rem; }
+.form-control:focus, .form-select:focus { border-color: #5275cc; box-shadow: 0 0 0 .2rem #1e40af17; }
+:is(a, button, input, select, textarea):focus-visible { outline: 3px solid #6486d8; outline-offset: 3px; }
+.card-header { gap: 1rem; flex-wrap: wrap; border-radius: .7rem .7rem 0 0 !important; }
+.card-header > .d-flex { flex-wrap: wrap; }
+.card { border-radius: .75rem; overflow: clip; }
+.modal-content { border: 0; border-radius: .85rem; box-shadow: 0 20px 70px #0f172a30; }
+.modal-body { padding: 1.4rem; }
+.picus-user-menu .user-subtitle { color: #c1cddd; }
+.skip-link { position: fixed; left: 1rem; top: -6rem; z-index: 2000; padding: .7rem 1rem; background: white; color: #1e40af; border-radius: .4rem; }
+.skip-link:focus { top: 1rem; }
+
+/* Dettaglio ticket: storico e azioni visibili sullo stesso livello. */
+.ticket-summary-heading { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
+.ticket-summary-heading h1 { font-size: 1.15rem; font-weight: 700; margin: 0; }
+.ticket-summary-heading h1 .badge-code { font-size: 1rem; margin-left: .25rem; }
+.ticket-facts { display: flex; flex-wrap: wrap; gap: 1rem 2.5rem; margin: 0 0 1rem; }
+.ticket-facts > div { min-width: 8rem; }
+.ticket-facts dt, .ticket-label { display: block; font-size: .73rem; color: #52637a; font-weight: 600; margin-bottom: .35rem; }
+.ticket-facts dd { margin: 0; font-size: .88rem; }
+.ticket-need { border-top: 1px solid var(--picus-border); padding-top: .8rem; overflow-wrap: anywhere; }
+.ticket-metadata { font-size: .78rem; color: #52637a; }
+.ticket-metadata summary, .ticket-secondary-action summary { cursor: pointer; font-weight: 600; padding: .3rem 0; }
+.ticket-metadata .ticket-facts { gap: .8rem 2rem; margin-bottom: 0; }
+.ticket-layout { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: 1.5rem; align-items: start; }
+.ticket-layout-partner { display: block; }
+.ticket-layout-partner .ticket-actions { max-width: 850px; }
+.ticket-history { min-width: 0; }
+.ticket-history .card-body { padding: 1.3rem 1.5rem; }
+.ticket-timeline { list-style: none; padding: 0 0 0 1rem; margin: 0; }
+.ticket-event { position: relative; border-left: 2px solid #dce4ef; padding: 0 0 1.5rem 1.5rem; overflow-wrap: anywhere; }
+.ticket-event:last-child { padding-bottom: .3rem; }
+.ticket-event::before { content: ''; position: absolute; width: 12px; height: 12px; border-radius: 50%; left: -7px; top: .25rem; background: #64748b; box-shadow: 0 0 0 4px white; }
+.ticket-event .event-action { display: block; font-size: .85rem; color: #334155; margin: .3rem 0; }
+.event-assigned::before { background: #3155b8; }
+.event-assigned .event-action { color: #2549a2; }
+.event-accepted::before { background: #21804a; }
+.event-accepted .event-action { color: #176b3b; }
+.event-declined::before { background: #c24141; }
+.event-declined .event-action { color: #a52c2c; }
+.event-revoked::before { background: #64748b; }
+.event-notes { font-size: .82rem; line-height: 1.6; color: #52637a; margin: .5rem 0 0; white-space: pre-wrap; }
+.ticket-actions { min-width: 0; }
+.ticket-actions > .card { margin-bottom: 1rem !important; }
+.ticket-actions .card-header h5 { font-size: .95rem; }
+.ticket-provider-list { max-height: 19rem; overflow-y: auto; }
+.ticket-provider { display: flex; align-items: center; justify-content: space-between; gap: .8rem; padding: .8rem; }
+.ticket-provider > div { min-width: 0; overflow-wrap: anywhere; }
+.ticket-provider form { flex-shrink: 0; }
+.ticket-provider .btn { max-width: 9rem; white-space: normal; }
+.ticket-secondary-action { font-size: .8rem; }
+.ticket-secondary-action form { margin-top: .75rem; }
+.ticket-page .badge-status { white-space: normal; }
+.ticket-complete-button { min-height: 44px; font-weight: 650; }
+.ticket-complete-button:disabled { background-color: #e2e8f0 !important; border-color: #cbd5e1 !important; color: #64748b !important; opacity: 1; cursor: not-allowed; }
+
+/* IdentitÃ  PICUS approvata: Banco Alimentare e gestore online distinti. */
+:root {
+    --picus-navy: #263e30;
+    --picus-primary: #315b42;
+    --picus-primary-hover: #244832;
+    --picus-primary-subtle: #eaf1e5;
+    --picus-border: #dfe5db;
+    --picus-bg-subtle: #f5f5ef;
+    --picus-text-dark: #20382c;
+    --picus-text-muted: #637266;
+    --bs-primary-rgb: 49, 91, 66;
+    --bs-link-color: #315b42;
+    --bs-link-hover-color: #244832;
+}
+body { background-color: #f5f5ef !important; color: var(--picus-text-dark); }
+.picus-shell { background: #fff; border-bottom: 1px solid var(--picus-border); }
+.picus-brandbar { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding-top: 1.1rem; padding-bottom: 1.1rem; }
+.picus-brand-lockup { display: flex; align-items: center; gap: 1.15rem; text-decoration: none; color: var(--picus-primary); }
+.banco-logo { width: 152px; height: 43px; object-fit: contain; }
+.picus-product { display: flex; gap: .6rem; align-items: center; padding-left: 1.15rem; border-left: 1px solid var(--picus-border); }
+.picus-product strong { display: block; font-size: 1.1rem; letter-spacing: .1em; color: var(--picus-primary); }
+.picus-product small { display: block; font-size: .69rem; color: var(--picus-text-muted); }
+.picus-network-mark { position: relative; width: 27px; height: 29px; display: block; flex-shrink: 0; }
+.picus-network-mark span { position: absolute; width: 9px; height: 9px; border-radius: 50%; background: var(--picus-primary); z-index: 1; }
+.picus-network-mark span:first-child { left: 0; top: 10px; }
+.picus-network-mark span:nth-child(2) { left: 17px; top: 0; background: #ed8b00; }
+.picus-network-mark span:nth-child(3) { left: 17px; top: 20px; }
+.picus-network-mark::before, .picus-network-mark::after { content: ''; position: absolute; left: 4px; top: 13px; width: 21px; height: 2px; background: var(--picus-primary); transform-origin: left center; transform: rotate(-31deg); opacity: .65; }
+.picus-network-mark::after { transform: rotate(31deg); }
+.picus-account { display: flex; align-items: center; gap: .7rem; font-size: .8rem; }
+.picus-account .picus-user-avatar { background: #eaf1e5; color: #315b42; border: 0; }
+.picus-account-info strong { display: block; max-width: 17rem; overflow-wrap: anywhere; }
+.picus-account-info small { display: block; color: var(--picus-text-muted); font-size: .7rem; }
+.picus-topnav { background: #263e30; }
+.picus-topnav > .container { display: flex; align-items: center; gap: .45rem; flex-wrap: wrap; padding-top: .55rem; padding-bottom: .55rem; }
+.picus-topnav a { padding: .6rem .9rem; color: #dce9dc; text-decoration: none; border-radius: .4rem; font-size: .85rem; font-weight: 500; }
+.picus-topnav a:hover { background: #ffffff12; color: #fff; }
+.picus-topnav a.active { background: #f5f2e6; color: #29452f; box-shadow: inset 0 -3px 0 #ed8b00; }
+.workspace-heading h1 { color: var(--picus-text-dark); }
+.eyebrow { color: var(--picus-text-muted); }
+.overview-card { border-radius: .75rem; box-shadow: 0 2px 8px #24362a05; }
+.overview-card strong { color: var(--picus-primary); }
+.overview-card:hover { border-color: var(--picus-primary); background: #eaf1e5; box-shadow: none; }
+.overview-card small { color: var(--picus-primary); }
+.home-activity-item { display: flex; align-items: center; justify-content: space-between; gap: 1.2rem; padding: 1rem 0; border-bottom: 1px solid var(--picus-border); }
+.home-activity-item:first-of-type { padding-top: .2rem; }
+.home-activity-item:last-child { border: 0; padding-bottom: .2rem; }
+.home-activity-item > div { min-width: 0; overflow-wrap: anywhere; }
+.home-activity-item > a { flex-shrink: 0; }
+.home-request-info { flex: 1; }
+.home-request-meta { display: flex; align-items: center; flex-wrap: wrap; gap: .6rem 1.2rem; }
+.home-request-meta > span:last-child { overflow-wrap: anywhere; }
+.home-request-measure { margin: .7rem 0 .2rem; overflow-wrap: anywhere; }
+.home-view-all { color: var(--picus-primary); font-size: .8rem; text-decoration: none; }
+.home-view-all:hover { text-decoration: underline; }
+.table-toolbar .form-control:focus, .form-control:focus, .form-select:focus { border-color: #668a6f; box-shadow: 0 0 0 .2rem #315b4217; }
+:is(a, button, input, select, textarea):focus-visible { outline-color: #668a6f; }
+.table thead th { background-color: #f5f7f2; }
+@media (max-width: 767px) {
+    .picus-brandbar { flex-wrap: wrap; }
+    .picus-brand-lockup { gap: .65rem; }
+    .picus-product { padding-left: .65rem; }
+    .picus-account { margin-left: auto; }
+    .picus-account-info strong { max-width: 13rem; }
+    .picus-topnav > .container { gap: .15rem; }
+    .picus-topnav a { font-size: .77rem; padding: .55rem .6rem; }
+}
+@media (max-width: 440px) {
+    .banco-logo { width: 116px; height: 33px; }
+    .picus-product small { max-width: 110px; }
+    .picus-network-mark { transform: scale(.85); }
+    .picus-brand-lockup { width: 100%; justify-content: space-between; }
+    .home-activity-item { align-items: start; }
+}
+@media (max-width: 991px) {
+    .ticket-layout { grid-template-columns: 1fr; gap: 1rem; }
+    .ticket-summary-heading { align-items: start; flex-direction: column; gap: .7rem; }
+    .ticket-history .card-body { padding: 1rem; }
+    .ticket-facts { gap: .8rem 1.5rem; }
+}
+@media (min-width: 1400px) { .container { max-width: 1440px; } }
+@media (max-width: 767px) {
+    .workspace-heading { align-items: start; flex-direction: column; gap: .8rem; }
+    .overview-grid { gap: .5rem; }
+    .overview-card { padding: .8rem; }
+    .overview-card span { font-size: .73rem; }
+    .overview-card strong { font-size: 1.6rem; }
+    .overview-card small { display: none; }
+    .table-toolbar { flex-direction: column; align-items: stretch; }
+    .table-toolbar .search-field { max-width: none; }
+    .table-pagination { justify-content: center; }
+    .table-pagination nav { gap: .5rem; }
+    .card-header input[style] { width: 100% !important; }
+    .picus-user-menu .user-subtitle { display: none; }
+    .picus-user-menu { border: 0; padding: 0; background: transparent; }
+    .picus-navbar .navbar-brand { font-size: 1.1rem; }
+    .picus-navbar .gap-3 { gap: .6rem !important; }
+}
+
+/* Local geographic search: restrained colours matching the Banco identity. */
+.geo-search, .office-card { background:#f6f8f2; border:1px solid #dce5d5; border-radius:12px; padding:16px; }
+.geo-radius-form { display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
+.geo-radius-form select { flex:1; min-width:150px; }
+.geo-demo { display:inline-block; padding:2px 7px; margin-left:6px; border-radius:5px; background:#fff0d2; color:#775013; font-size:11px; }
+.geo-distance { color:#345a40; font-weight:700; font-size:13px; margin-top:5px; }
+.campania-map { position:relative; margin-top:10px; overflow:hidden; background:#edf3f4; border:1px solid #cedbd7; border-radius:10px; }
+.geo-map-toolbar { display:flex; gap:3px; position:absolute; z-index:1; top:8px; right:8px; }
+.geo-map-toolbar .btn { background:white; border:1px solid #d2ddd7; }
+.geo-map-message { background:#ffffffeb; padding:7px 10px; margin:0; min-height:35px; }
+.geo-selected { background:#eff7e8 !important; outline:2px solid #567441; outline-offset:-2px; }
+.geo-attribution { font-size:10px; line-height:1.5; color:#5c6c62; margin:5px 0; }
+.geo-key { display:inline-block; width:10px; height:10px; border-radius:50%; }.geo-key.origin { background:#e78c17; }.geo-key.provider { background:#28543c; }
+.geo-provider { scroll-margin-block:100px; }.geo-provider>div { min-width:0; }.geo-provider strong { overflow-wrap:anywhere; }
+.ticket-provider-list { max-height:430px; }
+.office-form input:focus-visible { outline:2px solid #567441; }
+
+/* Interactive search viewport and expanded map. */
+.geo-map-toolbar { max-width:calc(100% - 16px); flex-wrap:wrap; justify-content:flex-end; }
+.geo-map-dialog { width:min(1150px,96vw); max-width:96vw; padding:16px; border:1px solid #b9cbb7; border-radius:16px; box-shadow:0 20px 80px #172b2740; }
+.geo-map-dialog::backdrop { background:#172b27a6; }
+.geo-map-dialog-heading { display:flex; align-items:center; justify-content:space-between; gap:12px; }
+.geo-map-dialog .geo-map-message { max-height:150px; overflow:auto; }
+.geo-map-popup-row { padding:8px 0; border-bottom:1px solid #e0e7dc; }.geo-map-popup-row:last-child { border-bottom:0; }
+.geo-map-popup-row strong { display:block; color:#254632; }.geo-map-popup-row button { margin-top:5px; }
+.geo-show-provider { padding:0; border:0; background:none; color:#345a40; text-decoration:underline; font-size:12px; }
+.geo-results.is-loading { opacity:.65; }.geo-results.is-loading .campania-map { cursor:progress; }
+@media (max-width:575px) { .geo-map-dialog { padding:10px; }.campania-map.geo-range-active .geo-map-canvas { height:350px; } }
+
+/* Italian context stays neutral; only Campania is highlighted and searchable. */
+.geo-key.land { background:#d7dadd; border-radius:2px; border:1px solid #b9bfc3; }.geo-key.province { width:15px; height:0; border-radius:0; border-top:2px solid #74896d; vertical-align:middle; }
+
+/* Leaflet uses local application markers and public OpenStreetMap street tiles. */
+.campania-map .geo-map-canvas { height:390px; width:100%; background:#e8edef; z-index:0; font-family:inherit; }
+.campania-map.geo-range-active .geo-map-canvas { height:430px; }
+.geo-map-dialog .geo-map-canvas { height:min(68vh,700px); min-height:300px; }
+.geo-map-toolbar { z-index:800; }
+.geo-map-canvas .leaflet-control-attribution { font-size:10px; background:#ffffffed; }
+.geo-map-canvas .leaflet-popup-content { font-family:inherit; margin:14px 17px; line-height:1.6; }
+.geo-map-canvas .leaflet-popup-content-wrapper { border-radius:12px; }
+.geo-map-pin { display:flex; align-items:center; justify-content:center; background:#28543c; color:white; border:3px solid white; border-radius:50%; box-shadow:0 2px 9px #18332450; font-size:12px; font-weight:700; }
+.geo-map-pin.origin { background:#e89116; color:#fff; }
+.geo-map-pin:focus-visible { outline:3px solid #e89116; outline-offset:3px; }
+.geo-map-pin.selected { background:#143a29; outline:3px solid #e89116; }
+.geo-map-status { font-size:12px; color:#855211; background:#fff4dc; padding:8px 12px; margin:0; }
+.geo-map-message { border-top:1px solid #dbe4d7; }
+.geo-key.land { opacity:.75; }
+@media (max-width:575px) { .campania-map .geo-map-canvas { height:350px; }.geo-map-dialog .geo-map-canvas { height:65vh; } }
+
+.geo-radius-form option:disabled { color:#92999e; background:#f0f1f2; }
+.geo-radius-form button:disabled, .geo-radius-form select:disabled { color:#81898f; background:#e8ebed; border-color:#d2d7db; cursor:not-allowed; opacity:1; }
+
+.public-home{background:#f7f6ef;color:#243d28}.public-header,.public-main,.public-footer{max-width:1400px;margin:auto;padding:24px 36px}.public-header{display:flex;align-items:center;justify-content:space-between;gap:20px;border-bottom:1px solid #dfe5d8}.public-brand{font-size:25px;font-weight:800;color:#29452b;text-decoration:none}.public-symbol{color:#ee950c;font-size:38px;vertical-align:middle}.public-brand small{display:block;font-size:11px;font-weight:500;letter-spacing:.04em;margin-left:43px}.public-header nav{display:flex;gap:25px;align-items:center}.public-header nav a{color:#365333;text-decoration:none;font-size:14px}.public-access-link{border:1px solid #b7c7ac;border-radius:30px;padding:11px 20px}.public-hero{display:grid;grid-template-columns:1.6fr 1fr;gap:70px;padding:48px 0 55px}.public-eyebrow{font-size:11px;letter-spacing:.15em;font-weight:800;color:#657f49}.public-hero h1{font-size:clamp(35px,4vw,60px);font-weight:750;line-height:1.1;letter-spacing:-.035em}.public-hero h1 em{color:#b86500;font-style:normal}.public-hero p:not(.public-eyebrow){max-width:580px;font-size:17px;line-height:1.7;color:#596651}.public-cta{display:inline-block;border:0;border-radius:30px;background:#e9900a;color:#193413;font-weight:750;padding:14px 26px;text-decoration:none;margin-top:12px}.public-hero-note{background:linear-gradient(140deg,#e4ebd4,#f4f3e8);border-radius:30px 90px 30px 30px;padding:32px;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;border:1px solid #dce4cd}.public-hero-note>span{font-size:35px;color:#73924b}.public-hero-note strong{font-size:22px}.public-hero-note img{height:auto;max-width:100%;margin-top:16px}.public-layout-full{width:100%}.public-map-card,.public-login{background:#fff;border:1px solid #e0e5d8;border-radius:24px;padding:28px;box-shadow:0 8px 32px #26391d06}.public-section-heading h2,.public-login h2{font-size:27px;letter-spacing:-.025em}.public-section-heading p,.public-login>p{color:#64715d}.public-demo-note{padding:12px 15px;background:#fff6df;border-left:3px solid #dfa32a;border-radius:5px;font-size:12px;line-height:1.6}.public-search-label{display:block;font-size:13px;font-weight:650;margin-top:20px}.public-search,.public-login input{width:100%;border:1px solid #ccd5c3;border-radius:12px;padding:12px 14px;background:#fcfdf9}.public-search:focus,.public-login input:focus{outline:2px solid #67864b;outline-offset:2px}#public-count{font-size:12px;margin:10px 0}#public-map{height:470px;border-radius:16px;z-index:0;background:#e8eeeb}.public-office-list{max-height:330px;overflow:auto;margin-top:20px}.public-office{padding:18px 0;border-bottom:1px solid #e5e9df}.public-office h3{font-size:16px}.public-office p{font-size:13px;color:#65715d;margin-top:8px}.public-locate{border:0;background:none;color:#385b2d;text-decoration:underline;padding:0;font-size:13px}.public-login{border-top:5px solid #8b9c58;position:sticky;top:20px}.public-login form>label{display:block;font-size:13px;font-weight:600;margin:20px 0 7px}.public-login .public-cta{width:100%;margin-top:24px}.public-password{position:relative}.public-password input{padding-right:85px}.public-password button{position:absolute;right:8px;top:9px;border:0;background:transparent;color:#48613e;font-size:12px;padding:6px}.public-login-help{font-size:12px;line-height:1.6;margin:20px 0}.public-login-footer{background:#f0f4e9;border-radius:12px;padding:20px;color:#577044;font-size:13px}.public-how{padding:55px 0 20px}.public-how>div{display:grid;grid-template-columns:repeat(3,1fr);gap:30px;margin-top:28px}.public-how b{color:#ad6c09;font-size:22px}.public-how h3{font-size:18px;margin-top:10px}.public-how p{color:#697460;font-size:14px;line-height:1.7}.public-footer{border-top:1px solid #dfe5d8;font-size:12px;color:#68775d;display:flex;justify-content:space-between}.public-office[hidden]{display:none}.public-home :target{scroll-margin-top:20px}@media(max-width:1000px){.public-layout-full{width:100%}.public-login{position:static}.public-hero{gap:25px}.public-header nav{gap:12px}}@media(max-width:650px){.public-header,.public-main,.public-footer{padding:20px}.public-header{align-items:flex-start;flex-direction:column}.public-header nav{flex-wrap:wrap}.public-hero{grid-template-columns:1fr;padding:30px 0}.public-hero-note{display:none}.public-map-card,.public-login{padding:20px}.public-how>div{grid-template-columns:1fr;gap:12px}#public-map{height:350px}.public-footer{gap:15px;flex-direction:column}}
+
+/* === PICUS Public Brand (logo Banco Alimentare + nome PICUS) === */
+.public-brand{text-decoration:none;display:inline-flex;align-items:center}
+.public-brand-logo-row{display:flex;align-items:center;gap:14px}
+.public-ba-logo{height:36px;width:auto}
+.public-brand-sep{display:inline-block;width:2px;height:36px;background:#cdd8c5;border-radius:2px;flex-shrink:0}
+.public-picus-name{display:flex;align-items:center;gap:8px;color:#29452b}
+.public-picus-dot{width:22px;height:22px;border-radius:50%;background:#e9900a;border:2.5px solid #29452b;flex-shrink:0}
+.public-picus-name>span>strong{display:block;font-size:17px;font-weight:800;letter-spacing:.04em;line-height:1.1;color:#29452b}
+.public-picus-name>span>small{display:block;font-size:11px;font-weight:500;color:#657f49;letter-spacing:.02em}
+
+/* Button Area riservata in navbar */
+.public-access-link {
+    border: 1.5px solid #315b42 !important;
+    border-radius: 30px !important;
+    padding: 9px 20px !important;
+    background: #ffffff !important;
+    color: #243d28 !important;
+    font-weight: 600 !important;
+    font-size: 13.5px !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    gap: 4px !important;
+    transition: all .2s ease !important;
+    box-shadow: 0 2px 6px rgba(36, 61, 40, 0.06);
+}
+.public-access-link:hover {
+    background: #263e30 !important;
+    color: #ffffff !important;
+    border-color: #263e30 !important;
+    box-shadow: 0 4px 12px rgba(36, 61, 40, 0.15);
+    transform: translateY(-1px);
+}
+
+/* Proximity & Comuni Search */
+.public-search-wrap {
+    position: relative;
+    width: 100%;
+}
+.public-comuni-dropdown {
+    position: absolute;
+    top: calc(100% + 4px);
+    left: 0;
+    right: 0;
+    background: #ffffff;
+    border: 1px solid #ccd5c3;
+    border-radius: 12px;
+    box-shadow: 0 10px 25px rgba(0,0,0,0.12);
+    z-index: 1050;
+    max-height: 250px;
+    overflow-y: auto;
+}
+.public-comune-item {
+    padding: 10px 16px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 13.5px;
+    border-bottom: 1px solid #f2f4ef;
+    transition: background 0.15s ease;
+    color: #243d28;
+}
+.public-comune-item:last-child {
+    border-bottom: none;
+}
+.public-comune-item:hover, .public-comune-item.active {
+    background: #eaf1e5;
+    color: #1e3f2b;
+}
+.public-comune-item small {
+    color: #65715d;
+    font-size: 11.5px;
+}
+.radius-pill {
+    border-radius: 20px !important;
+    font-size: 12px !important;
+    padding: 4px 12px !important;
+    font-weight: 500 !important;
+    cursor: pointer;
+    border-color: #799a6c !important;
+    color: #315b42 !important;
+    background: #ffffff !important;
+    transition: all .2s ease;
+}
+.radius-pill:hover {
+    background: #eaf1e5 !important;
+    color: #1e3f2b !important;
+}
+.radius-pill.active {
+    background: #315b42 !important;
+    color: #ffffff !important;
+    border-color: #315b42 !important;
+}
+.geo-distance-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    background: #eaf4e6;
+    color: #24583b;
+    border: 1px solid #b2d7ad;
+    border-radius: 12px;
+    font-size: 11.5px;
+    font-weight: 600;
+    padding: 2px 9px;
+    margin-left: 8px;
+    vertical-align: middle;
+}
+
+
+/* Compact public assistant matching the existing forest-green and amber identity. */
+.picus-chat-launcher{position:fixed;right:24px;bottom:24px;z-index:1100;border:1px solid #577344;border-radius:30px;background:#2f5137;color:white;padding:14px 20px;box-shadow:0 5px 22px #1c332b25;font-weight:650}.picus-chat-launcher span{color:#ffc461;margin-left:8px}
+.picus-chat{position:fixed;right:24px;bottom:85px;width:min(440px,calc(100vw - 32px));max-height:calc(100dvh - 110px);z-index:1101;display:flex;flex-direction:column;background:#fffdf7;color:#29412d;border:1px solid #d9e2d0;border-radius:20px;box-shadow:0 12px 60px #1c332b30;overflow:hidden}.picus-chat[hidden]{display:none}.picus-chat header{display:flex;align-items:center;justify-content:space-between;background:#2f5137;color:white;padding:17px 20px}.picus-chat header small{display:block;font-size:11px;color:#dae7d2;margin-top:3px}.picus-chat header button{background:transparent;border:0;color:white;font-size:26px;padding:0 7px}.chat-messages{overflow:auto;min-height:120px;max-height:340px;padding:20px;overscroll-behavior:contain}.chat-message{padding:12px 14px;border-radius:13px;font-size:15px;line-height:1.65;white-space:pre-wrap;overflow-wrap:anywhere;margin:0 0 12px}.chat-message.assistant{background:#edf3e6;margin-right:15px}.chat-message.user{background:#fff0d3;margin-left:25px}.chat-suggestions{display:flex;gap:6px;flex-wrap:wrap;padding:0 16px 10px}.chat-suggestions button{border:1px solid #d1dec6;border-radius:15px;background:white;color:#385437;padding:8px 12px;font-size:12px}.chat-notice{font-size:11px;line-height:1.5;color:#687461;padding:0 18px;margin:0 0 10px}.picus-chat form{display:flex;gap:7px;padding:0 16px}.picus-chat input{min-width:0;flex:1;border:1px solid #cbd8c0;border-radius:10px;padding:12px;font-size:15px}.picus-chat form button{background:#e9900a;color:#273c23;border:0;border-radius:10px;padding:9px 13px;font-weight:650}.picus-chat button:disabled{opacity:.5;cursor:wait}.picus-chat :focus-visible{outline:2px solid #bd7915;outline-offset:2px}.chat-status{font-size:11px;margin:5px 18px;min-height:16px}.chat-map-link{font-size:12px;color:#385437;padding:0 18px 14px}.picus-chat-launcher:focus-visible{outline:3px solid #ecac44;outline-offset:3px}@media(max-width:600px){.picus-chat-launcher{right:16px;bottom:16px}.picus-chat{right:16px;bottom:76px}.chat-messages{max-height:32dvh}}
+
+/* Visible guidance before the map: one clear path for people seeking help. */
+.public-home .public-hero{padding-top:32px;padding-bottom:30px;gap:40px}
+.public-home .public-hero h1{font-size:clamp(34px,3.5vw,52px)}
+.public-home .public-hero-note{padding:24px}
+.public-home .public-start{padding:25px;margin:0 0 28px;background:#eef2e6;border:1px solid #d8e2ce;border-radius:22px}
+.public-how.public-start .public-start-heading{display:flex;justify-content:space-between;align-items:center;gap:24px;margin:0 0 20px}
+.public-start-heading h2{font-size:clamp(24px,2.1vw,30px);letter-spacing:-.025em;margin-bottom:0}
+.public-start-heading>p{max-width:310px;color:#607054;font-size:14px;line-height:1.6;margin:0}
+.public-start-heading .public-eyebrow{margin-bottom:6px}
+.public-start-steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;list-style:none;padding:0;margin:0}
+.public-start-steps li{background:#fffdf8;border:1px solid #dfe6d7;border-radius:16px;padding:20px;min-width:0}
+.public-step-number{display:inline-flex;align-items:center;justify-content:center;width:36px;height:36px;border-radius:50%;background:#fff0d4;color:#98600a;font-size:14px;font-weight:750;margin-bottom:12px}
+.public-start-steps h3{font-size:18px;line-height:1.35;margin:0 0 8px;color:#29472e}
+.public-start-steps p{font-size:14px;line-height:1.65;color:#5c6d55;margin:0}
+.public-start-steps a{display:inline-block;color:#345d37;font-size:13px;font-weight:650;margin-top:12px;text-underline-offset:3px}
+.public-start-caption{font-size:12px;color:#607054;margin:15px 0 0;line-height:1.6}
+@media(max-width:750px){.public-home .public-start{padding:18px}.public-how.public-start .public-start-heading{display:block}.public-start-heading>p{margin-top:12px;max-width:none}.public-start-steps{grid-template-columns:1fr;gap:10px}.public-start-steps li{padding:16px}.public-step-number{float:left;margin:0 12px 5px 0}.public-start-steps h3{min-height:36px;display:flex;align-items:center}.public-start-steps p{clear:both}.public-home .public-hero{padding-top:24px;padding-bottom:24px}}
+
+/* Banco ticket: status, balanced assignment workspace, then always-visible history. */
+.ticket-layout.ticket-layout-balanced{display:block}
+.ticket-layout-balanced .ticket-actions{width:100%;max-width:none}
+.ticket-layout-balanced .ticket-actions>.card{margin-bottom:24px!important}
+.ticket-layout-balanced .ticket-current-heading+.card-body:has(.ticket-complete-button){display:grid;grid-template-columns:minmax(0,1fr) minmax(260px,360px);column-gap:28px;align-items:start}
+.ticket-layout-balanced .ticket-current-heading+.card-body>p{grid-column:1;margin-bottom:8px}
+.ticket-layout-balanced .ticket-current-heading+.card-body>div:has(.ticket-complete-button){grid-column:2;grid-row:1 / span 5;margin:0!important;padding:0!important;border:0!important}
+.ticket-layout-balanced #geo-search{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:24px;align-items:start;margin-top:16px}
+.ticket-candidates{min-width:0;padding:18px;border:1px solid #dce5d5;border-radius:12px;background:white}
+.ticket-layout-balanced .ticket-provider-list{max-height:640px;overflow:auto;margin-bottom:0!important}
+.ticket-layout-balanced .geo-map-canvas{height:360px}
+.ticket-layout-balanced .ticket-history .card-body{padding:22px 26px}
+.ticket-layout-balanced .ticket-timeline{margin-bottom:0}
+.ticket-layout-balanced .ticket-event:last-child{padding-bottom:4px}
+.ticket-layout-balanced.ticket-layout-partner .ticket-actions{max-width:850px}
+@media(max-width:900px){.ticket-layout-balanced #geo-search{grid-template-columns:1fr}.ticket-layout-balanced .ticket-current-heading+.card-body:has(.ticket-complete-button){display:block}.ticket-layout-balanced .ticket-current-heading+.card-body>div:has(.ticket-complete-button){margin-top:16px!important;padding-top:16px!important;border-top:1px solid #dce5d5!important}.ticket-layout-balanced .ticket-provider-list{max-height:420px}}
+
+/* Compact summary with dates in view and state-driven assignment. */
+.ticket-page .ticket-summary .card-body{padding:18px 20px}
+.ticket-page .ticket-facts{gap:14px 24px;margin-bottom:14px}
+.ticket-page .ticket-need{padding-top:12px}
+.ticket-visible-dates{display:flex;gap:12px 32px;flex-wrap:wrap;margin:14px 0 0;padding-top:12px;border-top:1px solid #e0e6da}
+.ticket-visible-dates>div{display:flex;align-items:baseline;gap:9px;font-size:12px}
+.ticket-visible-dates dt{font-weight:500;color:#69765f}.ticket-visible-dates dd{margin:0;color:#344e35;font-weight:600}
+.ticket-layout-balanced .ticket-actions>.card{margin-bottom:18px!important}
+.ticket-layout-balanced .ticket-current-heading+.card-body:has(.ticket-complete-button){grid-template-columns:minmax(0,1fr) minmax(240px,330px)}
+.ticket-next-step{font-size:16px;line-height:1.5}
+.ticket-assignment-panel>summary{padding:14px 18px;border:1px solid #d5dfce;border-radius:10px;background:#f1f5e9;color:#345737;font-weight:650;cursor:pointer}
+.ticket-assignment-panel[open]>summary{margin-bottom:15px}
+.ticket-page .ticket-history .card-header{background:#fafbf7}
+@media(max-width:650px){.ticket-visible-dates{gap:8px}.ticket-visible-dates>div{width:100%;justify-content:space-between}.ticket-next-step{font-size:15px}}
+
+.request-date{white-space:nowrap;font-size:12px;color:#5c6d55;font-variant-numeric:tabular-nums}
+.ticket-layout-balanced #ticket-management>.card{margin-bottom:18px!important}
+
+/* Public navigation: stronger identity, clear help entry and separate staff access. */
+.public-home .public-header{display:grid;grid-template-columns:auto minmax(120px,1fr) auto;align-items:center;gap:26px;padding-top:25px;padding-bottom:25px}
+.public-header .picus-brand-lockup{gap:20px;min-width:0}
+.public-header .banco-logo{width:174px;height:50px;flex-shrink:0}
+.public-header .picus-product{gap:12px;padding-left:20px}
+.public-header .picus-product strong{font-size:24px;letter-spacing:.11em}
+.public-header .picus-product small{font-size:11px;max-width:180px;line-height:1.5}
+.public-header .picus-network-mark{transform:scale(1.12);margin-right:3px}
+.public-header-tagline{margin:0;text-align:center;color:#768469;font-size:13px;line-height:1.6;letter-spacing:.02em}
+.public-header-tagline strong{font-size:16px;font-weight:650;color:#3f5c38}
+.public-header nav{gap:18px;white-space:nowrap}
+.public-header nav a{font-size:13px;font-weight:550}
+.public-header nav .public-find-link{display:inline-flex;align-items:center;gap:12px;padding:12px 19px;background:#ee9b16;color:#263b22;border:1px solid #e49715;border-radius:28px;font-weight:700;transition:background .15s}
+.public-header nav .public-find-link:hover{background:#f5ad30;color:#20311e}
+.public-header nav .public-access-link{padding:12px 18px;box-shadow:none}
+.public-header nav a:focus-visible{outline:3px solid #c7851d;outline-offset:4px}
+@media(max-width:1250px){.public-home .public-header{grid-template-columns:auto auto;justify-content:space-between;gap:20px}.public-header-tagline{display:none}.public-header nav{gap:12px}.public-header .banco-logo{width:164px;height:47px}}
+@media(max-width:950px){.public-home .public-header{grid-template-columns:1fr;gap:18px}.public-header nav{justify-content:flex-start;flex-wrap:wrap;white-space:normal}.public-header .banco-logo{width:174px;height:50px}}
+@media(max-width:480px){.public-header .picus-brand-lockup{gap:12px}.public-header .banco-logo{width:144px;height:43px}.public-header .picus-product{padding-left:12px;gap:9px}.public-header .picus-product strong{font-size:21px}.public-header .picus-product small{font-size:10px;max-width:130px}.public-header nav{gap:10px}.public-header nav>a:first-child{width:100%;padding:3px 0}.public-header nav .public-find-link,.public-header nav .public-access-link{padding:10px 15px;font-size:12px}}
+
+/* Public homepage refinement: search first, readable guidance, connected map and cards. */
+.public-home{font-size:16px;line-height:1.65}
+.public-home .public-header{grid-template-columns:auto auto;justify-content:space-between}
+.public-header nav a{font-size:15px;min-height:44px;display:inline-flex;align-items:center}
+.public-home .public-hero{grid-template-columns:minmax(0,1.1fr) minmax(360px,.9fr);gap:40px;align-items:center;padding:36px 0}
+.public-hero-guide{color:#345831;font-weight:650;text-underline-offset:4px}
+.public-home .public-search-card{display:block;background:#fffdf8;border-radius:24px;border:1px solid #d6e0cc;padding:28px;box-shadow:0 8px 32px #2a421b08}
+.public-search-form .public-search-label{font-size:23px;font-weight:700;color:#29462e;margin:0 0 14px}
+.public-search-form .public-search{font-size:16px;min-height:52px;padding:13px 15px}
+.public-search-form .public-cta{display:block;width:100%;font-size:16px;min-height:48px;margin:14px 0 10px;text-align:center}
+.public-location-button{background:transparent;color:#355d34;border:1px solid #adbf9e;border-radius:12px;min-height:44px;width:100%;font-size:15px;font-weight:600}
+.public-search-form #public-search-help,.public-search-form #public-location-status{font-size:13px;line-height:1.65;color:#56664d;margin:12px 0 0}
+.public-home .public-start{margin-bottom:28px}.public-start-steps p{font-size:16px;line-height:1.65;color:#52614a}.public-start-caption{font-size:14px;color:#52614a}.public-start-heading>p{font-size:15px;color:#52614a}
+.public-home .public-map-card{padding:28px}.public-section-heading h2{font-size:28px}.public-section-heading>p{font-size:16px;color:#52614a}
+.public-home .radius-pill{min-height:44px;min-width:90px;padding:10px 16px;font-size:14px}.radius-pill:disabled{color:#737d6c;background:#eff1eb;cursor:not-allowed;opacity:.8}
+.public-home .public-proximity-bar .small{font-size:14px!important;color:#52614a!important}
+.public-home #public-count{font-size:16px;line-height:1.6;margin:18px 0}
+.public-results-layout{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(340px,.9fr);gap:22px;align-items:start}
+.public-results-layout .campania-map{margin-top:0;position:sticky;top:16px}
+.public-results-layout #public-map{height:590px!important;border-radius:0}
+.public-results-layout .public-office-list{max-height:680px;overflow:auto;margin-top:0;padding:2px 8px 4px 2px;overscroll-behavior:contain}
+.public-home .public-office{border:1px solid #d8e1cf;border-radius:16px;background:#fffdf8;padding:20px;margin-bottom:12px;scroll-margin-top:28px}
+.public-home .public-office h3{font-size:19px;line-height:1.4;margin-bottom:8px;color:#29462e}.public-home .public-office p{font-size:15px;line-height:1.65;color:#53624c}
+.public-home .public-office-type{margin:0 0 8px!important}.public-home .public-office-address{margin:12px 0}.public-home .geo-distance-badge{display:block;width:fit-content;margin:10px 0 0;font-size:13px;white-space:normal;line-height:1.6}
+.public-office-details{margin-bottom:12px}.public-office-details summary{cursor:pointer;color:#385c33;font-size:15px;min-height:44px;display:flex;align-items:center;list-style:disclosure-closed;text-decoration:underline;text-underline-offset:3px}.public-office-details p{padding:10px 0;margin:0}
+.public-home .public-locate{display:inline-flex;align-items:center;min-height:44px;padding:8px 14px;border:1px solid #9bb18d;border-radius:10px;text-decoration:none;font-size:15px;font-weight:600;background:white}
+.public-home .public-comune-item{width:100%;text-align:left;background:white;border:0;border-bottom:1px solid #e2e8db;min-height:48px;font-size:16px;display:flex;justify-content:space-between;gap:10px}.public-home .public-comune-item.active,.public-home .public-comune-item:hover{background:#edf3e5}
+.public-home :is(button,a,input,summary):focus-visible{outline:3px solid #496c35;outline-offset:3px}
+.public-home .geo-selected{background:#edf5e3!important;box-shadow:inset 0 0 0 2px #618448}
+@media(max-width:1050px){.public-home .public-hero{grid-template-columns:1fr 1fr;gap:24px}.public-results-layout{grid-template-columns:1fr}.public-results-layout .campania-map{position:relative;top:auto}.public-results-layout #public-map{height:440px!important}.public-results-layout .public-office-list{display:grid;grid-template-columns:1fr 1fr;gap:14px;max-height:none;overflow:visible;padding:0}.public-home .public-office{margin:0}}
+@media(max-width:760px){.public-home .public-header{grid-template-columns:1fr}.public-home .public-hero{grid-template-columns:1fr;padding:26px 0}.public-home .public-search-card{padding:22px;display:block}.public-home .public-map-card{padding:18px}.public-results-layout .public-office-list{grid-template-columns:1fr}.public-results-layout #public-map{height:360px!important}.public-section-heading h2{font-size:24px}.public-home .public-office{padding:18px}.public-header nav{gap:12px}.public-home .public-header nav .public-find-link{font-size:14px}}
+
+/* Search directly above map and distance filters, in one workspace. */
+.public-home .public-hero{display:block;padding:26px 0 28px}
+.public-home .public-hero>div{max-width:880px}
+.public-home .public-hero h1{font-size:clamp(32px,3.2vw,46px)}
+.public-home .public-hero p:not(.public-eyebrow){max-width:790px;font-size:17px;margin-bottom:12px}
+.public-home .public-start{padding:20px;margin-bottom:24px}
+.public-home .public-start-steps li{padding:17px}
+.public-search-unified{margin:20px 0 16px;padding:20px;background:#f1f5e9;border:1px solid #d9e3ce;border-radius:16px}
+.public-search-unified .public-search-form{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:10px 12px;align-items:start}
+.public-search-unified .public-search-label{grid-column:1 / -1;font-size:19px;margin:0}
+.public-search-unified .public-search-wrap{min-width:0}
+.public-search-unified .public-search{min-height:50px}
+.public-search-unified .public-cta{margin:0;min-height:50px;padding:12px 18px;width:auto;font-size:15px;border-radius:12px}
+.public-search-unified .public-location-button{width:auto;min-height:50px;padding:10px 14px;font-size:14px}
+.public-search-unified #public-search-help{grid-column:1 / -1;margin:0;font-size:13px}
+.public-search-unified #public-location-status{grid-column:1 / -1;margin:0}
+.public-search-unified #public-location-status:empty{display:none}
+@media(max-width:1000px){.public-search-unified .public-search-form{grid-template-columns:1fr 1fr}.public-search-unified .public-search-wrap{grid-column:1 / -1}}
+@media(max-width:600px){.public-search-unified{padding:16px}.public-search-unified .public-search-form{grid-template-columns:1fr}.public-search-unified .public-cta,.public-search-unified .public-location-button{width:100%}.public-home .public-hero{padding:20px 0}.public-home .public-start{padding:16px}}
+
+/* Banco decisions: visible buttons and separate confirmation forms. */
+.ticket-management-buttons{display:flex;justify-content:flex-end;flex-wrap:wrap;gap:12px;margin-top:20px;padding-top:18px;border-top:1px solid #dce4d4}
+.ticket-management-buttons .btn{min-height:46px;padding:11px 20px;font-size:15px;font-weight:650;border-radius:10px}
+.ticket-revoke-action{color:#805109;background:#fff3d9;border:1px solid #cda04e}.ticket-revoke-action:hover,.ticket-revoke-action[aria-expanded=true]{color:#674008;background:#ffe8b9;border-color:#ae7b21}
+.ticket-close-action{color:#a12b32;background:#fff3f1;border:1px solid #d49194}.ticket-close-action:hover,.ticket-close-action[aria-expanded=true]{color:#84212a;background:#ffe1de;border-color:#b65159}
+.ticket-management-buttons .btn:focus-visible{outline:3px solid #567440;outline-offset:3px}
+.ticket-action-panel{margin-top:14px;border:1px solid #dde4d6;border-radius:12px;background:#fcfdf9}
+.ticket-action-panel.show{padding:18px}
+@media(max-width:600px){.ticket-management-buttons{flex-direction:column}.ticket-management-buttons .btn{width:100%}}
+
+/* Assignment changes keep the reason beside the selected provider. */
+.ticket-provider:has(.provider-change[open]) { flex-wrap:wrap; }
+.ticket-provider .provider-assignment-form:has(.provider-change[open]) { flex:1 0 100%; }
+.provider-change > summary { list-style:none; cursor:pointer; }
+.provider-change > summary::-webkit-details-marker { display:none; }
+.provider-change-panel { margin-top:12px; padding:16px; background:#f6f8f2; border:1px solid #dce5d5; border-radius:10px; }
+.ticket-provider .provider-change-panel .btn { max-width:none; }
+.geo-requester-town { display:flex; flex-wrap:wrap; align-items:center; gap:8px 16px; margin:12px 0; padding:12px 14px; background:#fff4d9; border-left:4px solid #e59a18; border-radius:8px; color:#374b31; }
+.geo-requester-town > span { font-size:.85rem; }
+.geo-requester-map { position:absolute; bottom:65px; left:10px; z-index:800; max-width:calc(100% - 20px); padding:7px 10px; background:#fffffff2; border:1px solid #dce5d5; border-radius:6px; color:#294932; font-size:.8rem; pointer-events:none; }
+
+/* Separate the person's municipality from the requesting organisation's office. */
+.geo-town-search { margin:12px 0 16px; }
+.geo-town-search-controls { display:flex; align-items:stretch; gap:8px; }
+.geo-town-search-controls input { min-width:0; flex:1; }
+.geo-town-search-controls button { flex-shrink:0; padding-inline:18px; }
+.geo-key.requester { background:#c53439; }
+.geo-key.searched { background:#2876b8; }
+
+.geo-town-pin { border:3px solid #fff; border-radius:50%; box-shadow:0 1px 6px #0005; }
+.geo-requester-pin { background:#c53439; }
+.geo-searched-pin { background:#2876b8; }
+
+/* Appointments use the same modal and colour language as organisation forms. */
+.appointment-mode-choices{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.appointment-mode-choice{display:flex;align-items:center;gap:12px;padding:16px;border:1px solid #d4dfcd;border-radius:12px;background:#fff;cursor:pointer}
+.appointment-mode-choice input{width:18px;height:18px;flex-shrink:0;accent-color:#315c46}
+.appointment-mode-choice strong,.appointment-mode-choice small{display:block}
+.appointment-mode-choice small{color:#64705d;font-size:.8rem;margin-top:3px}
+.appointment-mode-choice:has(input:checked){background:#edf5e7;border-color:#53774a;box-shadow:0 0 0 1px #53774a}
+.appointment-mode-choice:focus-within{outline:3px solid #b2cba5;outline-offset:2px}
+.appointment-mode-choice.is-unavailable{opacity:.55;cursor:default}
+.appointment-mode-panel,.appointment-sharing-note{padding:16px;border:1px solid #dce5d5;background:#f7f9f3;border-radius:10px}
+.appointment-sharing-note{border-left:4px solid #e59a18;background:#fff6e3}
+.appointment-mode-panel[hidden],.appointment-settings-fields [hidden]{display:none!important}
+.appointment-date{font-size:1.25rem;font-weight:650;color:#315c46}
+.appointment-date small{font-size:.8rem;font-weight:400}
+.appointment-facts{margin-bottom:12px}.appointment-facts dt{font-size:.8rem;color:#68715e}.appointment-facts dd{margin-bottom:8px;overflow-wrap:anywhere}
+.appointment-instructions{white-space:pre-wrap;overflow-wrap:anywhere}
+.appointment-offering-editor{padding:12px;border:1px solid #dce5d5;border-radius:10px;background:#fafcf6}
+.appointment-offering-editor summary{cursor:pointer;color:#315c46}
+.appointment-service-row{padding:16px 0;border-bottom:1px solid #e2e8dc}.appointment-service-row:last-child{border-bottom:0}
+.appointment-provider-options{max-height:180px;overflow-y:auto;padding:8px;border:1px solid #dce5d5;border-radius:8px}
+.ticket-appointment-button:disabled{opacity:1;background:#e5e9ee;border-color:#ced6df;color:#6d7884}
+
+.availability-form-section{padding:18px;border:1px solid #dce5d5;border-radius:12px;background:#f8faf5}
+.availability-choices fieldset{margin:0 0 16px;padding:0;border:0}
+.availability-choices legend{float:none;width:auto;font-size:.85rem;font-weight:600;margin-bottom:8px}
+.availability-checks{display:flex;flex-wrap:wrap;gap:8px}
+.availability-choice{display:flex;align-items:center;gap:8px;padding:10px 14px;border:1px solid #d4dfcd;border-radius:9px;background:#fff;font-size:.85rem;cursor:pointer}
+.availability-choice input{width:16px;height:16px;accent-color:#315c46;flex-shrink:0}
+.availability-choice:has(input:checked){background:#eaf3e4;border-color:#53774a;box-shadow:0 0 0 1px #53774a}
+.availability-choice:focus-within{outline:3px solid #b2cba5;outline-offset:2px}
+.availability-choice.is-unavailable{opacity:.5;cursor:default}
+.availability-values{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px 18px;margin:0}
+.availability-values dt{font-size:.75rem;color:#68715e;font-weight:500}
+.availability-values dd{font-size:.85rem;margin:3px 0 0;overflow-wrap:anywhere}
+.availability-requester-summary{padding:14px 0;border-top:1px solid #e2e8dc}
+.availability-comparison-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.availability-party{padding:14px;border:1px solid #dce5d5;border-radius:10px;background:#fafcf7}
+.availability-party .availability-values{grid-template-columns:1fr}
+.availability-common{margin-top:12px;padding:14px;background:#fff6e3;border-left:4px solid #e59a18;border-radius:8px}
+.availability-common .availability-values{margin-bottom:12px}
+.appointment-coordination-panel{padding:14px;border:1px solid #dce5d5;border-radius:10px}
+.appointment-coordination-panel>summary{cursor:pointer;color:#315c46}
+
+/* Completion is a dedicated final action beside the appointment, not a toolbar item. */
+.ticket-completion-callout{border-color:#d3dfc9;border-left:5px solid #b1c4a0;overflow:hidden}
+.ticket-completion-callout.is-ready{border-color:#b2cda4;border-left-color:#315c46;background:#f3f8ee}
+.ticket-completion-summary{display:flex;justify-content:space-between;align-items:center;gap:26px;padding:24px 26px}
+.ticket-completion-summary>div{max-width:760px}
+.ticket-completion-summary h2{font-size:1.2rem;font-weight:650;color:#294932;margin:0 0 9px}
+.ticket-completion-summary p{font-size:.95rem;line-height:1.6;color:#617059;margin:0}
+.ticket-completion-summary .ticket-complete-button{min-width:240px;min-height:58px;padding:14px 24px;font-size:1.05rem;border-radius:10px;flex-shrink:0}
+.ticket-completion-form{padding:22px 26px;border-top:1px solid #d9e4d0;background:#fff}
+.ticket-completion-form form{max-width:900px}
+/* A focused provider workspace with persistent map/list structure during radius updates. */
+#ticket-management.provider-selection-modal .modal-dialog{max-width:min(1520px,96vw)}
+#ticket-management .modal-content{border-radius:14px;max-height:94dvh}
+#ticket-management .modal-header,#ticket-management .modal-footer{padding:16px 24px}
+#ticket-management .modal-body{padding:20px 24px}
+#ticket-management .provider-picker-results{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(340px,1fr);gap:20px;align-items:start}
+#ticket-management .provider-picker-tools{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr) minmax(240px,.9fr);gap:14px 22px;align-items:start;padding:16px;background:#f7f9f3;border:1px solid #dce5d5;border-radius:12px}
+#ticket-management .provider-picker-tools>p{grid-column:1/-1}
+#ticket-management .geo-requester-town{margin:0 0 8px;padding:10px 12px;gap:4px 8px}
+#ticket-management .geo-town-search{margin:0}
+#ticket-management .geo-town-search-controls input{min-height:40px}
+#ticket-management .geo-town-feedback:empty{display:none}
+#ticket-management .provider-picker-radius{padding-top:24px}
+#ticket-management .geo-radius-form{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+#ticket-management .geo-radius-form select{flex:1;min-width:130px;width:auto;min-height:40px}
+#ticket-management .provider-map-area{min-width:0;position:sticky;top:0}
+#ticket-management .geo-map-canvas{height:clamp(310px,48vh,550px)}
+#ticket-management .ticket-candidates{min-width:0;background:#fff}
+#ticket-management .ticket-candidates>p{margin-top:10px!important}
+#ticket-management .ticket-provider-list{max-height:clamp(350px,60vh,720px);overflow-y:auto;margin-bottom:0!important}
+#ticket-management .ticket-provider{gap:12px;padding:16px}
+#ticket-management .ticket-provider strong{font-size:.9rem}
+#ticket-management .provider-change-panel{padding:14px}
+#ticket-management.is-map-expanded .provider-picker-results{grid-template-columns:1fr}
+#ticket-management.is-map-expanded .ticket-candidates{display:none}
+#ticket-management.is-map-expanded .geo-map-canvas{height:62vh}
+@media(max-width:1100px){#ticket-management .provider-picker-tools{grid-template-columns:1fr 1fr}#ticket-management .provider-picker-radius{grid-column:1/-1;padding-top:0}#ticket-management .provider-picker-results{grid-template-columns:minmax(0,1.1fr) minmax(300px,1fr)}}
+@media(max-width:991px){#ticket-management.provider-selection-modal .modal-dialog{max-width:none}#ticket-management .modal-content{max-height:none;border-radius:0}#ticket-management .provider-picker-results{grid-template-columns:1fr}#ticket-management .provider-map-area{position:static}#ticket-management .ticket-provider-list{max-height:none;overflow:visible}#ticket-management .geo-map-canvas{height:360px}.ticket-completion-summary{align-items:flex-start;flex-direction:column}.ticket-completion-summary .ticket-complete-button{width:100%}}
+@media(max-width:600px){#ticket-management .modal-header,#ticket-management .modal-footer,#ticket-management .modal-body{padding:14px}#ticket-management .provider-picker-tools{grid-template-columns:1fr;padding:12px}#ticket-management .provider-picker-radius{grid-column:auto}#ticket-management .geo-map-canvas{height:320px}.ticket-completion-summary,.ticket-completion-form{padding:20px}.ticket-completion-summary .ticket-complete-button{min-width:0}}
+
+/* Banco workflow: one compact action area for every phase of the existing ticket. */
+.banco-workflow{border-bottom:1px solid #dce5d5}
+.banco-workflow-steps{list-style:none;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:16px;margin:0;padding:22px 26px 24px}
+.banco-workflow-step{position:relative;display:flex;flex-direction:column;gap:10px;font-size:.8rem;color:#64725c;min-width:0}
+.banco-workflow-step::after{content:"";position:absolute;top:16px;left:44px;right:-4px;height:2px;background:#e0e7d9}
+.banco-workflow-step:last-child::after{display:none}
+.banco-workflow-dot{position:relative;z-index:1;display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:#f0f4eb;color:#697a60;font-size:.9rem;font-weight:650}
+.banco-workflow-step.is-done{color:#315c46}.banco-workflow-step.is-done .banco-workflow-dot{background:#e4f0dd;color:#315c46}.banco-workflow-step.is-done::after{background:#91b27d}
+.banco-workflow-step.is-current{color:#294e36;font-weight:650}.banco-workflow-step.is-current .banco-workflow-dot{background:#315c46;color:#fff;box-shadow:0 0 0 4px #eaf3e4}
+.banco-workflow-actions{display:flex;justify-content:space-between;align-items:center;gap:24px;padding:18px 26px;background:#f7f9f3;border-top:1px solid #e0e7d9}
+.banco-workflow-recipient{min-width:0;max-width:480px;font-size:.9rem;overflow-wrap:anywhere}
+.banco-workflow-recipient .ticket-label{font-size:.75rem;margin-bottom:6px}
+.banco-workflow-buttons{display:flex;justify-content:flex-end;align-items:center;flex-wrap:wrap;gap:9px;min-width:0}
+.banco-workflow-buttons form{margin:0}
+.banco-workflow-buttons form:has(.banco-primary-action){order:5}
+.banco-workflow-buttons .btn{min-height:42px;padding:9px 14px;font-size:.8rem;border-radius:8px;white-space:normal}
+.banco-workflow-buttons .banco-primary-action{font-weight:650;order:5}
+.banco-workflow-buttons .ticket-appointment-button:disabled,.banco-workflow-buttons .ticket-complete-button:disabled{font-size:.75rem;min-height:38px}
+.banco-workflow-next{padding:12px 26px 17px}
+.banco-workflow-next .ticket-next-step{font-size:.9rem;color:#41583a;font-weight:500}
+.banco-workflow-ended{font-size:.85rem;font-weight:600;color:#526649}
+.banco-management-menu{display:flex;gap:10px;flex-wrap:wrap;padding:16px 26px;border-top:1px solid #e0e7d9}
+.banco-workflow-form{padding:20px 26px;background:#fafbf7;border-top:1px solid #e0e7d9}
+.banco-workflow-form form{max-width:850px}
+.banco-assignment-heading{display:flex;justify-content:space-between;align-items:center;gap:14px}
+.ticket-page .banco-latest-event .ticket-event{padding-bottom:4px}
+.banco-history-older{margin-top:16px;border-top:1px solid #e0e7d9;padding-top:14px}
+.banco-history-older>summary{cursor:pointer;font-size:.85rem;font-weight:600;color:#315c46}
+.banco-appointment-history{padding-top:16px;border-top:1px solid #e0e7d9}
+.ticket-page .ticket-history .card-body{padding:18px 22px}
+.ticket-page .banco-history-horizontal{display:flex;gap:20px;list-style:none;padding:0;margin:0;overflow-x:auto;align-items:stretch}
+.ticket-page .banco-history-horizontal .ticket-event{position:relative;flex:1 0 220px;min-width:0;max-width:440px;border:0;padding:22px 0 0;margin:0}
+.ticket-page .banco-history-horizontal .ticket-event::before{left:0;top:2px;width:10px;height:10px;border:0;box-shadow:none}
+.ticket-page .banco-history-horizontal .ticket-event::after{content:"";position:absolute;left:17px;right:-13px;top:6px;height:1px;background:#d6e2ce}
+.ticket-page .banco-history-horizontal .ticket-event:last-child::after{display:none}
+.ticket-page .banco-history-horizontal .event-action{font-size:.85rem;margin:5px 0;line-height:1.4}
+.ticket-page .banco-history-horizontal .ticket-event>.small{font-size:.75rem;line-height:1.5}
+.ticket-page .banco-history-horizontal .event-notes{font-size:.78rem;line-height:1.5;margin:7px 0 0;overflow-wrap:anywhere}
+.ticket-page .banco-history-horizontal .badge-org{font-size:.7rem;padding:2px 6px}
+.ticket-page .banco-history-horizontal .banco-event-details{margin-top:6px;font-size:.76rem;color:#52637a}
+.ticket-page .banco-history-horizontal .banco-event-details>summary{cursor:pointer;font-weight:500}
+.ticket-page .banco-history-older{margin-top:14px;padding-top:12px}
+@media(max-width:650px){.ticket-page .banco-history-horizontal{gap:16px;padding-bottom:8px}.ticket-page .banco-history-horizontal .ticket-event{flex:0 0 230px}.ticket-page .ticket-history .card-body{padding:16px}}
+.banco-close-section{max-width:850px}
+@media(max-width:1100px){.banco-workflow-actions{align-items:flex-start;flex-direction:column;gap:16px}.banco-workflow-recipient{max-width:none}.banco-workflow-buttons{justify-content:flex-start;width:100%}}
+@media(max-width:650px){.banco-workflow-steps{padding:20px;gap:20px;grid-template-columns:1fr}.banco-workflow-step{flex-direction:row;align-items:center;gap:13px}.banco-workflow-step::after{top:39px;left:16px;bottom:-15px;right:auto;width:2px;height:auto}.banco-workflow-actions,.banco-workflow-form{padding:18px 20px}.banco-workflow-next,.banco-management-menu{padding:14px 20px}.banco-workflow-buttons .btn{flex:1 1 auto}.banco-workflow-buttons form{flex:1 1 100%}.banco-workflow-buttons form .btn{width:100%}}
+
+/* Prominent ticket facts and a public progress path for partner organisations. */
+.ticket-page .ticket-summary-heading{padding:20px 26px}
+.ticket-page .ticket-summary-heading h1{font-size:1.4rem}
+.ticket-page .ticket-summary-heading h1 .badge-code{font-size:1.15rem;padding:7px 11px}
+.ticket-page .ticket-summary .card-body{padding:26px}
+.ticket-page .ticket-summary .ticket-facts{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.65fr) minmax(0,1.1fr) minmax(0,1fr);gap:16px;margin-bottom:22px}
+.ticket-page .ticket-summary .ticket-facts>div{min-width:0;padding:18px;border:1px solid #e0e7d9;background:#f8faf5;border-radius:12px}
+.ticket-page .ticket-summary .ticket-facts dt{font-size:.8rem;margin-bottom:10px;color:#60715a}
+.ticket-page .ticket-summary .ticket-facts dd{font-size:1.05rem;line-height:1.5;overflow-wrap:anywhere}
+.ticket-page .ticket-summary .ticket-facts .badge-org,.ticket-page .ticket-summary .ticket-facts .badge-code{font-size:.85rem;padding:5px 9px}
+.ticket-page .ticket-summary .ticket-facts .badge{font-size:.9rem;white-space:normal;line-height:1.5}
+.ticket-page .ticket-summary .ticket-facts>.ticket-fact-measure{background:#eef5e8;border-color:#c5d8b9}
+.ticket-page .ticket-summary .ticket-fact-measure strong{display:block;font-size:1.1rem;line-height:1.5;margin-bottom:8px;color:#294932}
+.ticket-page .ticket-requester-name{display:block;font-size:1rem;margin-bottom:8px;color:#294932}
+.ticket-page .ticket-summary .availability-requester-summary{padding:18px 0;margin-top:0!important}
+.ticket-page .ticket-summary .availability-requester-summary h2{font-size:1rem;margin-bottom:12px}
+.ticket-page .ticket-summary .availability-requester-summary p,.ticket-page .ticket-summary .availability-values dd{font-size:.95rem;line-height:1.6}
+.ticket-page .ticket-summary .availability-values dt{font-size:.8rem}
+.ticket-page .ticket-summary .ticket-need{padding-top:18px}
+.ticket-page .ticket-summary .ticket-label{font-size:.8rem;margin-bottom:9px}
+.ticket-page .ticket-summary .ticket-need p{font-size:1rem;line-height:1.7}
+.ticket-page .ticket-summary .ticket-visible-dates{margin-top:20px;padding-top:18px;gap:16px 36px}
+.ticket-page .ticket-summary .ticket-visible-dates>div{font-size:.85rem}
+.ticket-page .ticket-summary .ticket-visible-dates dt{font-size:.8rem}
+.ticket-page .ticket-layout-balanced.ticket-layout-partner .ticket-actions{max-width:none}
+.request-progress-heading{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;padding:18px 26px}
+.request-progress-card .card-body{padding:28px 26px}
+.request-progress-track{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:24px;list-style:none;margin:0;padding:0}
+.request-progress-step{position:relative;min-width:0}
+.request-progress-step::after{content:"";position:absolute;top:18px;left:46px;right:-14px;height:2px;background:#e0e6da}
+.request-progress-step:last-child::after{display:none}
+.request-progress-step.is-done::after{background:#99b98b}
+.request-progress-dot{position:relative;z-index:1;display:grid;place-items:center;width:38px;height:38px;border:2px solid #d9e2d2;border-radius:50%;background:#fff;color:#85917d;font-size:1rem;font-weight:700;margin-bottom:15px}
+.is-done>.request-progress-dot{background:#e6f1e0;border-color:#84a875;color:#315c46}
+.is-current>.request-progress-dot{background:#fff4d9;border-color:#d79b36;color:#956113;box-shadow:0 0 0 5px #fff8e9}
+.request-progress-step[data-step="APPUNTAMENTO_CONFERMATO"].is-current>.request-progress-dot,.request-progress-step[data-step="COMPLETATA"].is-current>.request-progress-dot{background:#dcf3df;border-color:#69a577;color:#1d6534;box-shadow:0 0 0 5px #edf7ee}
+.request-progress-step[data-step="RIFIUTATA"].is-current>.request-progress-dot{background:#ffe8e5;border-color:#c87575;color:#a12b32;box-shadow:0 0 0 5px #fff3f1}
+.request-progress-step[data-step="ANNULLATA"].is-current>.request-progress-dot{background:#eaf0f3;border-color:#93a3ad;color:#536673;box-shadow:0 0 0 5px #f3f6f8}
+.request-progress-indicator{display:block;font-size:.7rem;letter-spacing:.035em;color:#79856f;margin-bottom:6px}
+.is-current .request-progress-indicator{font-weight:700;color:#315c46}
+.request-progress-copy h3{font-size:.97rem;font-weight:650;line-height:1.4;margin:0 0 8px;color:#2e4936}
+.request-progress-copy time{display:block;font-size:.8rem;font-weight:600;margin-bottom:8px;color:#526849}
+.request-progress-copy p{font-size:.85rem;line-height:1.65;color:#65715d;margin:0}
+.is-upcoming .request-progress-copy h3,.is-skipped .request-progress-copy h3{color:#7c8973;font-weight:500}
+.is-upcoming .request-progress-copy p,.is-skipped .request-progress-copy p{color:#839079}
+.request-progress-actions{margin-top:24px;padding-top:18px;border-top:1px solid #e2e8dc;display:flex;justify-content:flex-end}
+@media(max-width:1000px){.ticket-page .ticket-summary .ticket-facts{grid-template-columns:1fr 1fr}.request-progress-track{gap:18px}.request-progress-copy h3{font-size:.9rem}}
+@media(max-width:760px){.request-progress-track{grid-template-columns:1fr;gap:24px}.request-progress-step{display:grid;grid-template-columns:38px minmax(0,1fr);gap:18px}.request-progress-step::after{left:18px;top:46px;bottom:-16px;right:auto;width:2px;height:auto}.request-progress-dot{margin-bottom:0}.request-progress-copy h3{font-size:1rem}.request-progress-heading,.request-progress-card .card-body{padding:20px}.ticket-page .ticket-summary .card-body{padding:20px}}
+@media(max-width:500px){.ticket-page .ticket-summary .ticket-facts{grid-template-columns:1fr;gap:12px}.ticket-page .ticket-summary .ticket-facts>div{padding:16px}.ticket-page .ticket-summary-heading{padding:18px 20px}.request-progress-actions .btn{width:100%}.request-progress-actions form{width:100%}}
+
+.appointment-schedule{padding:18px;border:1px solid #dce5d5;border-radius:12px;background:#fafcf7}
+.appointment-schedule-fields{display:grid;grid-template-columns:minmax(0,2.5fr) minmax(90px,1fr) minmax(90px,1fr);gap:12px}
+.appointment-schedule-fields .form-label{display:block;margin-bottom:6px;font-weight:600}
+.appointment-schedule-fields .form-control,.appointment-schedule-fields .form-select{min-height:48px;border-radius:9px;background-color:#fff;font-size:1rem}
+.appointment-day-control{position:relative}.appointment-day-control input{padding-right:48px}
+.appointment-calendar-toggle{position:absolute;inset:1px 1px 1px auto;width:44px;display:grid;place-items:center;border:0;border-radius:0 8px 8px 0;background:transparent;color:#315c46}
+.appointment-calendar-toggle:hover,.appointment-calendar-toggle[aria-expanded=true]{background:#eaf3e4}
+.appointment-calendar-toggle:focus-visible{outline:3px solid #b2cba5;outline-offset:-3px}
+.appointment-calendar{max-width:360px;margin-top:14px;padding:16px;background:#fff;border:1px solid #d4dfcd;border-radius:14px;box-shadow:0 6px 20px #315c4610}
+.appointment-calendar[hidden]{display:none!important}
+.appointment-calendar-heading{display:grid;grid-template-columns:36px 1fr 36px;align-items:center;gap:8px;margin-bottom:14px}
+.appointment-calendar-heading strong{text-align:center;text-transform:capitalize;color:#315c46;font-size:.95rem}
+.appointment-calendar-heading button{width:36px;height:36px;border:1px solid #dce5d5;border-radius:9px;background:#f8faf5;color:#315c46;font-size:1.4rem}
+.appointment-calendar-heading button:disabled{opacity:.35;cursor:default}
+.appointment-calendar-weekdays,.appointment-calendar-days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+.appointment-calendar-weekdays{margin-bottom:7px;text-align:center;color:#697661;font-size:.72rem;font-weight:600}
+.appointment-calendar-day{aspect-ratio:1;min-height:32px;padding:0;border:1px solid transparent;border-radius:9px;background:#fff;color:#243d2f;font-size:.85rem;font-weight:500}
+.appointment-calendar-day:hover:not(:disabled){background:#eaf3e4;border-color:#b8cdaa}
+.appointment-calendar-day.is-other-month{color:#7f8a78}
+.appointment-calendar-day.is-today{border-color:#d9972b;background:#fff7e7}
+.appointment-calendar-day.is-selected{background:#315c46!important;border-color:#315c46;color:#fff;box-shadow:0 2px 5px #315c4626}
+.appointment-calendar-day:disabled{color:#b8bfb3;background:#fff;cursor:default}
+.appointment-calendar-day:focus-visible{outline:3px solid #91b27c;outline-offset:1px}
+.appointment-calendar-footer{display:flex;align-items:center;justify-content:space-between;gap:12px;border-top:1px solid #e8ede3;padding-top:12px;margin-top:12px;font-size:.75rem;color:#697661}
+.appointment-calendar-footer button{border:0;border-radius:7px;padding:6px 12px;background:#edf5e7;color:#315c46;font-weight:600}
+@media(max-width:430px){.appointment-schedule{padding:14px}.appointment-schedule-fields{grid-template-columns:1fr 1fr}.appointment-schedule-fields>div:first-child{grid-column:1/-1}.appointment-calendar{padding:12px}.appointment-calendar-day{min-height:30px}}
+@media(max-width:600px){.availability-form-section{padding:14px}.availability-comparison-grid,.availability-values{grid-template-columns:1fr}.availability-choice{padding:10px 12px}.availability-days{display:grid;grid-template-columns:1fr 1fr}}
+@media(max-width:560px){.appointment-mode-choices{grid-template-columns:1fr}.appointment-mode-choice{padding:12px}#appointmentModal .modal-footer .btn{width:100%}}
+
+.ticket-header-actions{display:flex;align-items:center;justify-content:flex-end;gap:16px;flex-wrap:wrap}
+.ticket-close-button{font-weight:700;padding:10px 22px;white-space:nowrap}
+@media(max-width:500px){.ticket-header-actions{width:100%;justify-content:space-between}.ticket-close-button{flex:1}}
+
+/* Riepilogo dell'appuntamento: evidenza e gerarchia dei dati */
+.ticket-page .appointment-card{border:1px solid #b4cdb8;border-left:6px solid #315c46;box-shadow:0 5px 18px rgba(36,68,47,.09);overflow:hidden}
+.ticket-page .appointment-card>.card-header{background:#eaf3e8;border-bottom:1px solid #c7dbc7;padding:18px 24px}
+.appointment-card #appointment-title{display:flex;align-items:center;gap:12px;color:#234b36;font-size:1.25rem;font-weight:700;line-height:1.35}
+.appointment-confirmed-icon{display:inline-flex;align-items:center;justify-content:center;flex:0 0 32px;width:32px;height:32px;border-radius:50%;background:#315c46;color:#fff;font-size:1.1rem}
+.appointment-mode-badge{display:inline-flex;align-items:center;padding:7px 15px;border:1px solid #315c46;border-radius:999px;background:#fff;color:#234b36;font-size:.9rem;font-weight:700;white-space:nowrap}
+.ticket-page .appointment-card>.card-body{padding:24px;background:linear-gradient(110deg,#f7faf3,#fff 75%)}
+.appointment-card .appointment-date{display:flex;align-items:baseline;flex-wrap:wrap;gap:8px 14px;font-size:clamp(1.6rem,2.4vw,2rem);font-weight:750;line-height:1.25;color:#234b36;margin-bottom:14px!important;font-variant-numeric:tabular-nums}
+.appointment-card .appointment-date small{font-size:.85rem;font-weight:400}
+.appointment-provider{font-size:1rem;margin-bottom:20px;line-height:1.6}
+.appointment-card .appointment-facts{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;margin:0 0 18px}
+.appointment-card .appointment-facts>div{padding:15px 18px;background:#fff;border:1px solid #d6e3d1;border-radius:10px}
+.appointment-card .appointment-facts dt{font-size:.85rem;font-weight:600;color:#49614d;margin-bottom:6px}
+.appointment-card .appointment-facts dd{font-size:1.05rem;line-height:1.5;margin-bottom:0;color:#173a29}
+.appointment-card .appointment-facts a{font-weight:600;text-underline-offset:3px}
+.appointment-summary-note{padding-top:14px;border-top:1px solid #d6e3d1;color:#49614d;font-size:.85rem;line-height:1.6}
+@media(max-width:575px){.ticket-page .appointment-card>.card-header,.ticket-page .appointment-card>.card-body{padding:18px}.appointment-card #appointment-title{font-size:1.1rem}.appointment-provider .badge-org{white-space:nowrap}.appointment-card .appointment-facts>div{padding:12px 14px}}
+
+.banco-network-map>.card-body{padding:22px}
+.banco-network-map .public-search-unified{margin-top:0}
+.banco-network-map .public-search-form>.btn{min-height:50px;padding:10px 18px;border-radius:10px;white-space:nowrap}
+.banco-map-filters{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+#banco-network-map{height:clamp(420px,62vh,720px);border-radius:12px;background:#e8eeeb}
+.banco-network-map #public-count{font-size:.9rem;margin:14px 0}
+.banco-map-legend{display:flex;align-items:baseline;gap:8px;font-size:.8rem;color:#52634e;margin:14px 0 0;line-height:1.6}
+.banco-map-pin-key{display:inline-block;flex-shrink:0;width:10px;height:10px;border-radius:50%;background:#315c46}
+@media(max-width:650px){.banco-network-map>.card-body{padding:14px}.banco-network-map .public-search-form{grid-template-columns:1fr}.banco-network-map .public-search-form>.btn{width:100%}#banco-network-map{height:450px}}
+
+.nav-section-icon{vertical-align:-3px;margin-right:7px;flex-shrink:0}
+.appointment-list-date{white-space:nowrap;font-weight:650;color:#315c46}
+.appointment-list-date small{font-weight:400;margin-top:4px}
+#appointmentsTable td{max-width:270px}
+
+.appointment-list-mode{display:inline-flex;align-items:center;justify-content:center;min-width:82px;min-height:36px;padding:7px 12px;border:1px solid #bdcfb6;border-radius:8px;background:#edf5e7;color:#274d37;font-size:.95rem;font-weight:700;line-height:1.3;white-space:nowrap}
+
+/* Menu e area utente condivisi da Banco, OPT e operatore. */
+.picus-topnav>.container{gap:.4rem;padding-top:.6rem;padding-bottom:.6rem}
+.picus-topnav a{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:46px;padding:.7rem .85rem;font-size:.95rem;line-height:1.35;font-weight:600}
+.picus-topnav .nav-section-icon{width:18px;height:18px;margin:0;vertical-align:initial;opacity:.95}
+.picus-account{gap:.85rem;font-size:.95rem}
+.picus-account .picus-user-avatar{width:42px;height:42px;flex-shrink:0;font-size:1rem}
+.picus-account-info strong{max-width:20rem;font-size:1rem;line-height:1.4}
+.picus-account-info small{font-size:.8rem;line-height:1.5;margin-top:2px}
+.picus-account .picus-logout-button{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-width:94px;min-height:44px;padding:10px 16px;font-size:.95rem;font-weight:600;border-radius:8px;white-space:nowrap}
+.picus-logout-button svg{flex-shrink:0}
+@media(max-width:767px){.picus-topnav>.container{gap:.3rem}.picus-topnav a{min-height:44px;font-size:.9rem;padding:.65rem .75rem}.picus-account{gap:.65rem}.picus-account-info strong{max-width:16rem;font-size:.95rem}.picus-account-info small{font-size:.78rem}.picus-account .picus-logout-button{min-width:88px;padding:9px 12px}}
+@media(max-width:440px){.picus-account{width:100%;margin-top:.35rem}.picus-account-info{flex:1;min-width:0}.picus-account-info strong{max-width:none}.picus-account form{flex-shrink:0}}
+
+/* Spazio di gestione della pratica: menu locale e sezioni indipendenti. */
+.ticket-case-page .ticket-back-link{display:inline-flex;margin:0 0 20px;color:#60705e;text-decoration:none;font-size:.9rem}
+.ticket-case-heading{display:flex;align-items:center;justify-content:space-between;gap:18px;flex-wrap:wrap;margin-bottom:26px}
+.ticket-case-heading h1{margin:0;font-size:1.65rem;font-weight:700;letter-spacing:-.025em}
+.ticket-case-heading h1 .badge-code{font-size:1.15rem;vertical-align:middle;margin-left:5px}
+.ticket-case-heading>div>p{font-size:.9rem;color:#60705e;margin:6px 0 0}
+.ticket-case-layout{display:grid;grid-template-columns:220px minmax(0,1fr);gap:28px;align-items:start}
+.ticket-case-menu{display:flex;flex-direction:column;gap:6px;position:sticky;top:18px}
+.ticket-case-menu>a{display:flex;gap:11px;align-items:center;padding:14px 13px;min-height:50px;border-radius:9px;color:#53634f;font-weight:600;font-size:.95rem;text-decoration:none;line-height:1.4}
+.ticket-case-menu>a svg{flex-shrink:0}
+.ticket-case-menu>a:hover{background:#eaf0e4;color:#284b35}
+.ticket-case-menu>a[aria-current=page]{background:#315c46;color:#fff}
+.ticket-case-current{padding:20px 13px 8px;border-top:1px solid #dce5d6;margin-top:16px;font-size:.8rem;color:#66745f}
+.ticket-case-current strong{display:block;color:#294633;font-weight:600;margin-top:5px}
+.ticket-case-content{min-width:0}
+.ticket-case-next{display:flex;align-items:center;justify-content:space-between;gap:20px;padding:20px 22px;border:1px solid #d8e3d0;border-left:4px solid #315c46;border-radius:10px;background:#f0f5e9;margin-bottom:22px}
+.ticket-case-next h2{font-size:1.05rem;font-weight:700;margin:0 0 5px}
+.ticket-case-next .ticket-next-step{font-size:.88rem;color:#586b51;line-height:1.6;margin:0}
+.ticket-case-primary{flex-shrink:0;max-width:100%}
+.ticket-case-primary form{margin:0}
+.ticket-case-primary .btn{padding:10px 16px;white-space:normal}
+.ticket-case-page [data-ticket-panel][hidden]{display:none!important}
+.ticket-case-page .ticket-case-content>.ticket-case-next{border-bottom:1px solid #d8e3d0}
+.ticket-case-content .card-header{padding:17px 22px}
+.ticket-case-content .card-body{padding:24px}
+.ticket-case-page .ticket-summary .ticket-facts{grid-template-columns:1fr 1fr;gap:22px 28px;margin-bottom:20px}
+.ticket-case-page .ticket-summary .ticket-facts>div{padding:0;border:0;border-radius:0;background:none;min-width:0}
+.ticket-case-page .ticket-summary .ticket-facts>.ticket-fact-measure{grid-column:1/-1;order:-1;background:none;border:0}
+.ticket-case-page .ticket-summary .ticket-facts>.ticket-fact-measure dd{display:block}
+.ticket-case-page .ticket-summary .ticket-facts>.ticket-fact-measure strong{display:block;font-size:1.35rem;line-height:1.5;letter-spacing:-.02em;margin-bottom:6px}
+.ticket-case-page .ticket-summary .ticket-facts dt{font-size:.8rem;color:#68735f;margin-bottom:6px}
+.ticket-case-page .ticket-summary .ticket-facts dd{font-size:1rem;line-height:1.6}
+.ticket-case-page .ticket-summary .ticket-requester-name{font-size:1rem}
+.ticket-case-page .ticket-summary .badge-org,.ticket-case-page .ticket-summary .badge-code{font-size:.75rem;padding:4px 7px}
+.ticket-case-page .ticket-summary .ticket-need,.ticket-case-page .availability-requester-summary{padding-top:20px;margin-top:20px!important}
+.ticket-case-section-title,.ticket-case-section-heading h2{font-size:1.15rem;font-weight:700;margin:0 0 18px}
+.ticket-case-section-heading{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;margin-bottom:18px}
+.ticket-case-section-heading h2{margin:0}
+.ticket-case-provider{display:flex;align-items:center;gap:9px;flex-wrap:wrap;font-size:1.1rem;margin:7px 0 20px}
+.ticket-case-availability{border-top:1px solid #e0e7d9;padding-top:18px;margin:18px 0}
+.ticket-case-lock{background:#f1f5eb;border-radius:7px;padding:12px;color:#52664b}
+.ticket-case-privacy{font-size:.78rem;color:#6c7762;margin:20px 0 0}
+.ticket-case-page .ticket-history{margin-bottom:22px}
+.ticket-case-page .ticket-case-progress .card-body{overflow-x:auto;padding:24px}
+.ticket-case-page .ticket-case-progress .banco-workflow-steps{display:flex;flex-wrap:nowrap;min-width:610px;margin:0;padding:0;gap:10px}
+.ticket-case-page .ticket-case-progress .banco-workflow-step{flex:1;min-width:110px;padding:0;display:flex;flex-direction:column;align-items:flex-start;gap:10px;font-size:.8rem}
+.ticket-case-page .ticket-case-progress .banco-workflow-step::after{top:17px}
+.ticket-case-page .ticket-case-progress .banco-workflow-dot{width:34px;height:34px;font-size:.85rem}
+.ticket-case-page .banco-history-horizontal{margin-bottom:0}
+@media(max-width:1000px){.ticket-case-layout{grid-template-columns:190px minmax(0,1fr);gap:20px}.ticket-case-menu>a{font-size:.88rem;padding:12px 10px}.ticket-case-next{align-items:flex-start;flex-direction:column;gap:14px}.ticket-case-page .ticket-summary .ticket-facts{grid-template-columns:1fr}.ticket-case-page .ticket-summary .ticket-facts>.ticket-fact-measure{grid-column:auto}}
+@media(max-width:700px){.ticket-case-layout{grid-template-columns:1fr;gap:18px}.ticket-case-menu{position:static;display:grid;grid-template-columns:1fr 1fr;gap:7px}.ticket-case-menu>a{min-height:48px;font-size:.85rem;background:#eef2e8}.ticket-case-current{grid-column:1/-1;margin:2px 0 0;padding:10px 2px;border:0;display:flex;gap:8px;align-items:center}.ticket-case-current strong{margin:0}.ticket-case-heading{gap:14px;margin-bottom:20px}.ticket-case-content .card-body{padding:18px}.ticket-case-content .card-header{padding:16px 18px}.ticket-case-next{padding:17px 18px}.ticket-case-page .ticket-header-actions{justify-content:space-between}.ticket-case-page .ticket-summary .ticket-facts{gap:18px}.ticket-case-page .ticket-case-progress .card-body{padding:18px}}
+@media(max-width:420px){.ticket-case-menu>a{gap:7px;padding:10px 8px;font-size:.8rem}.ticket-case-menu>a svg{width:16px;height:16px}.ticket-case-section-heading .btn{width:100%}.ticket-case-heading h1{font-size:1.4rem}.ticket-case-current{align-items:flex-start;flex-direction:column;gap:3px}}
+
+/* La selezione dell’erogatore appartiene alla sezione Assegnazione. */
+#ticket-management.provider-selection-inline{margin-top:24px;scroll-margin-top:20px}
+.provider-selection-heading{margin:0 0 16px}.provider-selection-heading h3{font-size:1.15rem;font-weight:700;margin:0 0 6px}.provider-selection-heading p{margin:0}
+#ticket-management.provider-selection-inline .provider-picker-tools{grid-template-columns:minmax(0,1.2fr) minmax(220px,1fr);gap:16px}
+#ticket-management.provider-selection-inline .provider-picker-origin{grid-column:1/-1}
+#ticket-management.provider-selection-inline .provider-picker-radius{grid-column:auto;padding-top:24px}
+#ticket-management.provider-selection-inline .provider-picker-results{grid-template-columns:minmax(0,1fr) minmax(290px,.9fr);gap:18px}
+#ticket-management.provider-selection-inline .provider-map-area{position:static}
+#ticket-management.provider-selection-inline .geo-map-canvas{height:440px}
+#ticket-management.provider-selection-inline .ticket-provider-list{max-height:560px}
+#ticket-management.provider-selection-inline .ticket-provider{padding:14px;flex-wrap:wrap}
+#ticket-management.provider-selection-inline.is-map-expanded .provider-picker-results{grid-template-columns:1fr}
+#ticket-management.provider-selection-inline.is-map-expanded .geo-map-canvas{height:550px}
+@media(max-width:1200px){#ticket-management.provider-selection-inline .provider-picker-results{grid-template-columns:1fr}#ticket-management.provider-selection-inline .ticket-provider-list{max-height:none;overflow:visible}#ticket-management.provider-selection-inline .geo-map-canvas{height:380px}}
+@media(max-width:850px){#ticket-management.provider-selection-inline .provider-picker-tools{grid-template-columns:1fr}#ticket-management.provider-selection-inline .provider-picker-radius{grid-column:1;padding-top:0}}
+@media(max-width:600px){#ticket-management.provider-selection-inline .geo-map-canvas{height:330px}#ticket-management.provider-selection-inline.is-map-expanded .geo-map-canvas{height:440px}}
+
+/* Allineamento di ricerca geografica e filtro degli erogatori. */
+#ticket-management.provider-selection-inline .provider-picker-radius{padding-top:0}
+#ticket-management.provider-selection-inline .geo-radius-form{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:0 9px}
+#ticket-management.provider-selection-inline .geo-radius-form>.form-label{grid-column:1/-1;margin:0 0 8px}
+#ticket-management.provider-selection-inline .geo-town-search>.form-label{display:block;margin:0 0 8px}
+#ticket-management.provider-selection-inline .geo-radius-form .form-select,#ticket-management.provider-selection-inline .geo-town-search-controls .form-control{width:100%;min-height:46px;height:46px;border-radius:8px}
+#ticket-management.provider-selection-inline .geo-radius-form .btn,#ticket-management.provider-selection-inline .geo-town-search-controls .btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:46px;padding:10px 15px;border-radius:8px;white-space:nowrap}
+
+.appointment-editor{scroll-margin-top:20px}
+.appointment-editor-actions{display:flex;justify-content:flex-end;align-items:center;gap:10px;flex-wrap:wrap;padding:18px 24px;border-top:1px solid #dce5d5;background:#f8faf5;border-radius:0 0 10px 10px}
+.appointment-editor-actions .btn{min-height:44px;padding:10px 18px}
+@media(max-width:560px){.appointment-editor-actions{padding:16px 18px}.appointment-editor-actions .btn{width:100%}}
+
+.appointment-mode-choice.is-unavailable{cursor:help;opacity:.75}
+.appointment-mode-choice.is-unavailable input:disabled{pointer-events:none}
+.appointment-mode-choice.is-unavailable:focus-visible{outline:3px solid #b2cba5;outline-offset:2px}
+.appointment-mode-feedback{padding:12px 15px;background:#fff5df;border-left:3px solid #d78b16;border-radius:7px;color:#725012;line-height:1.6}
+.appointment-mode-feedback[hidden]{display:none!important}
+
+/* Notifiche: contatore personale e aggiornamenti della rete. */
+.picus-notification-bell{position:relative;display:inline-flex;align-items:center;justify-content:center;flex:0 0 44px;width:44px;height:44px;border:1px solid #d8e1d1;border-radius:12px;background:#f7f9f3;color:#596d53;text-decoration:none}
+.picus-notification-bell:hover,.picus-notification-bell:focus-visible{background:#edf4e7;color:#315c46}
+.picus-notification-bell.has-unread{background:#fff2ca;border-color:#e2b44a;color:#315c46;box-shadow:0 0 0 3px #f4d67526}
+.notification-badge{position:absolute;top:-7px;right:-7px;display:flex;align-items:center;justify-content:center;min-width:23px;height:23px;padding:0 5px;border:2px solid #fff;border-radius:20px;background:#c42b31;color:#fff;font-size:.72rem;font-weight:700;line-height:1}
+.notification-badge[hidden],.notification-page [hidden]{display:none!important}
+.notification-heading-count{display:inline-block;vertical-align:middle;margin-left:8px;padding:5px 10px;border-radius:20px;background:#eef4e8;color:#315c46;font-size:.85rem;font-weight:600;letter-spacing:normal}
+.notification-filters{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:18px}
+.notification-filters>a{padding:9px 15px;border:1px solid #d8e1d1;border-radius:8px;text-decoration:none;color:#49633e;font-weight:600;font-size:.9rem}
+.notification-filters>a[aria-current=page]{background:#315c46;border-color:#315c46;color:#fff}
+.notification-filters>.notification-refresh-link{margin-left:auto}
+.notification-item{display:flex;align-items:flex-start;gap:16px;padding:22px 24px;border-bottom:1px solid #e0e7d9}
+.notification-item:last-child{border-bottom:0}
+.notification-item.is-unread{background:#f7faf1;border-left:4px solid #628852;padding-left:20px}
+.notification-item-icon{display:grid;place-items:center;flex:0 0 40px;height:40px;border-radius:50%;background:#edf3e6;color:#315c46}
+.notification-item-content{flex:1;min-width:0}
+.notification-item-heading{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:7px}
+.notification-item-heading h2{font-size:1rem;font-weight:700;margin:0}
+.notification-new{font-size:.72rem;padding:3px 8px;border-radius:20px;background:#e3efd9;color:#315c46;font-weight:600}
+.notification-item-content p{font-size:.9rem;line-height:1.6;margin:0 0 10px;overflow-wrap:anywhere}
+.notification-item-meta{display:flex;align-items:center;gap:12px;flex-wrap:wrap;font-size:.78rem;color:#64715a}
+.notification-item-actions{display:flex;flex-direction:column;align-items:flex-end;gap:5px;flex-shrink:0}
+.notification-item-actions form{margin:0}.notification-item-actions .btn-link{color:#526a48}
+@media(max-width:650px){.notification-item{gap:12px;flex-wrap:wrap;padding:18px}.notification-item.is-unread{padding-left:14px}.notification-item-content{flex-basis:calc(100% - 56px)}.notification-item-actions{flex-direction:row;align-items:center;flex-wrap:wrap;margin-left:52px}.notification-heading-count{margin:8px 0 0;display:table}.picus-account .picus-notification-bell{flex-basis:40px;width:40px;height:42px}}
+
+.notification-destination{display:flex;align-items:center;gap:7px 10px;flex-wrap:wrap;margin:12px 0;font-size:.85rem}.notification-destination>span:first-child{color:#65725a}.notification-destination strong{font-weight:650}
+.notification-delivery{display:flex;align-items:center;gap:8px 12px;flex-wrap:wrap;margin-top:14px;font-size:.8rem;line-height:1.6}
+.notification-delivery-label{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:20px;font-size:.8rem;font-weight:650}
+.notification-delivery.is-read .notification-delivery-label{background:#e1f4e3;color:#216c35}.notification-delivery.is-read>[data-receipt-details]{color:#286d3a}
+.notification-delivery.is-pending .notification-delivery-label{background:#f0f2ec;color:#66715e}
+.notification-delivery [data-receipt-check]{display:inline-flex;align-items:center}.notification-delivery [data-receipt-check][hidden]{display:none!important}
+.notification-receipt-note{font-size:.88rem;color:#5c6e54;line-height:1.6;margin:0 0 18px}
+
+/* Availability hints do not restrict appointment dates. */
+.appointment-calendar-day.is-compatible:not(.is-selected){background:#dcf0dc;color:#1c542e;border-color:#86b98b;font-weight:700}
+.appointment-calendar-day.is-provider-available:not(.is-selected){background:#fff0b3;color:#6a4a00;border-color:#dab64e;font-weight:700}
+.appointment-calendar-day.is-compatible:hover:not(:disabled){box-shadow:inset 0 0 0 1px #498454}
+.appointment-calendar-day.is-provider-available:hover:not(:disabled){box-shadow:inset 0 0 0 1px #a37a14}
+.appointment-calendar-legend{display:flex;flex-wrap:wrap;gap:8px 18px;margin-top:12px;font-size:.76rem;color:#4f5d50}
+.appointment-calendar-legend>span{display:inline-flex;align-items:center;gap:7px}
+.appointment-calendar-legend>small{flex-basis:100%;font-size:inherit;line-height:1.5}
+.calendar-key{display:inline-block;width:12px;height:12px;flex-shrink:0;border:1px solid;border-radius:3px}
+.calendar-key-compatible{background:#dcf0dc;border-color:#86b98b}
+.calendar-key-provider{background:#fff0b3;border-color:#dab64e}
+
+.notification-item-actions{gap:10px}
+.notification-item-actions .notification-mark-read{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:10px 16px;font-size:.9rem;font-weight:700;border-radius:9px;box-shadow:0 2px 5px #243d2f1a;white-space:nowrap}
+.notification-item-actions .notification-mark-read:focus-visible{outline:3px solid #d6a43a;outline-offset:3px}

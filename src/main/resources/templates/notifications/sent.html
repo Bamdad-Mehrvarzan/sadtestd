@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html lang="it" xmlns:th="http://www.thymeleaf.org"><body>
+<section th:fragment="outbox" class="card notification-inbox" aria-label="Comunicazioni inviate a OPT e operatori" data-sent-notifications th:attr="data-receipts-url=@{/notifications/sent/read-status}">
+    <div th:if="${notificationPage.empty}" class="picus-empty-state"><div class="picus-empty-state-title">Nessuna comunicazione inviata</div><p class="picus-empty-state-text">Le comunicazioni a OPT e operatori compariranno qui insieme alla conferma di lettura.</p></div>
+    <article th:each="notification : ${notificationPage.content}" class="notification-item notification-sent-item">
+        <div class="notification-item-content">
+            <div class="notification-item-heading"><h2 th:text="${notification.title}"></h2></div><p th:text="${notification.message}"></p>
+            <div class="notification-destination"><span th:text="${notificationRecipientTypes[notification.recipientCode] == 'OPERATORE' ? 'Operatore erogatore' : notification.recipientRole}"></span><strong th:text="${notificationRecipientNames[notification.recipientCode]}"></strong><span class="badge-org" th:text="${notification.recipientCode}"></span></div>
+            <div class="notification-item-meta"><span class="badge-code" th:text="${notification.requestCode}"></span><span>Inviata il <time th:datetime="${notification.createdAt}" th:text="${#temporals.format(notification.createdAt,'dd/MM/yyyy · HH:mm')}"></time></span></div>
+            <div class="notification-delivery" th:classappend="${notification.receipt.read ? 'is-read' : 'is-pending'}" data-read-receipt th:attr="data-notification-id=${notification.id}" aria-live="polite" role="status">
+                <span class="notification-delivery-label"><span data-receipt-check th:hidden="${!notification.receipt.read}" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 4 4L19 6"/></svg></span><span data-receipt-label th:text="${notification.receipt.read ? 'Letta' : 'In attesa di lettura'}"></span></span>
+                <span data-receipt-details th:text="${notification.receipt.read ? 'Confermata da ' + notification.receipt.readBy + ' · ' + notification.receipt.readAtLabel + (notification.receipt.readerCount > 1 ? ' · ' + notification.receipt.readerCount + ' account' : '') : ''}"></span>
+            </div>
+        </div>
+        <div class="notification-item-actions"><a th:if="${notification.ticketAvailable}" class="btn btn-outline-primary btn-sm" th:href="@{/requests/{id}(id=${notification.requestId},panel=${notification.panel})}">Apri ticket</a><span th:unless="${notification.ticketAvailable}" class="small text-muted">Ticket non più disponibile</span></div>
+    </article>
+</section>
+</body></html>

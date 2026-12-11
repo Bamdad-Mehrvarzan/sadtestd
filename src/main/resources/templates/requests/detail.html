@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="it" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout/base :: head('PICUS - Dettaglio Richiesta')}">
+    <meta charset="UTF-8">
+    <title>PICUS - Dettaglio Richiesta</title>
+</head>
+<body>
+
+<nav th:replace="~{layout/base :: navbar}"></nav>
+
+<th:block th:if="${currentUser.banco}"><main th:replace="~{requests/banco-detail :: workspace}"></main></th:block>
+<main th:if="${!currentUser.banco}" class="container mb-5 ticket-page" id="main-content">
+    <a th:href="@{/requests}" class="btn btn-outline-secondary btn-sm mb-3">← Torna alle richieste</a>
+    <!-- Feedback Messages -->
+    <div th:if="${successMessage}" class="alert alert-success alert-dismissible fade show shadow-sm" role="alert">
+        <span th:text="${successMessage}"></span>
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+    <div th:if="${errorMessage}" class="alert alert-danger alert-dismissible fade show shadow-sm" role="alert">
+        <strong th:text="${errorMessage}"></strong>
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+
+
+    <section class="card ticket-summary mb-4" th:data-stage="${request.stage.name()}" aria-labelledby="ticket-title">
+        <div class="card-header ticket-summary-heading">
+            <h1 id="ticket-title">Ticket <span class="badge-code" th:text="${request.displayCode}">REQ-0071</span></h1>
+            <div class="ticket-header-actions">
+            <span class="badge-status"
+                  th:classappend="${(currentUser != null and (currentUser.banco or (request.assignedProviderOptId != null and #strings.equalsIgnoreCase(currentUser.organizationId, request.assignedProviderOptId)))) ? request.progressBadgeClass : request.requesterProgressBadgeClass}"
+                  th:text="${(currentUser != null and (currentUser.banco or (request.assignedProviderOptId != null and #strings.equalsIgnoreCase(currentUser.organizationId, request.assignedProviderOptId)))) ? request.progressLabel : request.requesterProgressLabel}"></span>
+            <button th:if="${currentUser.banco and request.readyToComplete}" type="button" class="btn btn-primary ticket-close-button" data-bs-toggle="modal" data-bs-target="#closeCaseModal">Chiudi pratica</button>
+            </div>
+        </div>
+        <div th:replace="~{requests/banco-workflow :: workflow-bar}"></div>
+        <div th:replace="~{requests/ticket-sections :: request-data}"></div>
+    </section>
+
+    <th:block th:if="${!currentUser.banco}"><div th:replace="~{requests/appointment :: appointment-summary}"></div></th:block>
+    <div class="ticket-layout ticket-layout-balanced" th:classappend="${!currentUser.banco ? 'ticket-layout-partner' : ''}">
+        <!-- Sezione Operativa in base al Ruolo -->
+        <aside class="ticket-actions" aria-label="Situazione attuale e azioni">
+            <div th:if="${currentUser != null and currentUser.hasOptAccess() and request.status.name() == 'IN_PROGRAMMAZIONE' and request.assignedProviderOptId != null and #strings.equalsIgnoreCase(currentUser.organizationId, request.assignedProviderOptId)}" class="card mb-4">
+                <div class="card-header ticket-current-heading request-progress-heading"><h2 class="h5 mb-0">Il tuo incarico</h2></div>
+                <div class="card-body">
+                    <p th:if="${!currentUser.banco}" class="fw-semibold" th:text="${request.progressLabel}"></p>
+                    <p th:if="${request.assignedProviderOptId != null and request.assignmentStatus.name() != 'RIFIUTATO'}" class="small">
+                        Destinatario: <strong th:if="${assignmentRecipient != null}" th:text="${assignmentRecipient.name}"></strong>
+                        <span class="badge-org ms-1" th:text="${request.assignedProviderOptId}"></span>
+                    </p>
+                    <p th:if="${request.assignmentStatus.name() == 'RIFIUTATO'}" class="small mb-3">
+                        Rifiutato da:
+                        <strong th:if="${assignmentRecipient != null}" th:text="${assignmentRecipient.name}"></strong>
+                        <span th:if="${assignmentRecipient == null}">Erogatore non presente in anagrafica</span>
+                        <span class="badge-org ms-1" th:text="${request.assignedProviderOptId}">OPT-03</span>
+                    </p>
+                    <p th:if="${request.providerResponseNotes != null}" class="small text-muted">
+                        Motivo del rifiuto: <span th:text="${request.providerResponseNotes}"></span>
+                    </p>
+                    <div th:if="${currentUser.hasOptAccess() and #strings.equalsIgnoreCase(currentUser.organizationId, request.assignedProviderOptId) and request.assignmentStatus.name() == 'IN_ATTESA'}">
+                        <p class="small text-muted">Il Banco ti propone questo incarico. Accettalo se puoi erogare il servizio oppure indica perché non puoi prenderlo in carico.</p>
+                        <form th:action="@{'/requests/' + ${request.id} + '/accept-assignment'}" method="post" class="mb-3">
+                            <section class="availability-form-section mb-3" aria-labelledby="provider-availability-title">
+                                <h2 id="provider-availability-title" class="h6">Disponibilità per questo incarico</h2>
+                                <p class="small text-muted">Indica quando puoi ricevere l'assistito e se puoi gestire l'appuntamento Online o In sede. Le disponibilità saranno inviate al Banco insieme all'accettazione.</p>
+                                <div th:replace="~{requests/appointment-availability :: choices('provider', ${providerAvailabilityForm}, ${assignmentAppointmentSettings})}"></div>
+                            </section>
+                            <button type="submit" class="btn btn-primary w-100">Accetta incarico</button>
+                        </form>
+                        <form th:action="@{'/requests/' + ${request.id} + '/decline-assignment'}" method="post">
+                            <label for="declineReason" class="form-label small">Motivo del rifiuto</label>
+                            <textarea id="declineReason" name="reason" class="form-control mb-2" rows="2" maxlength="1000" required></textarea>
+                            <button type="submit" class="btn btn-outline-danger w-100">Rifiuta incarico</button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+
+            <div th:replace="~{requests/progress-timeline :: request-progress}"></div>
+            <div th:replace="~{requests/assignment-history :: compact-history}"></div>
+<div th:replace="~{requests/appointment :: change-history}"></div>
+
+            <!-- Vista per BANCO (Presa in carico, Ricerca Erogatore, Chiusura) -->
+            
+
+
+
+        <div th:replace="~{requests/ticket-sections :: secondary-actions}"></div>
+        </aside>
+    </div>
+</main>
+<div th:if="${currentUser.banco and request.readyToComplete}" class="modal fade" id="closeCaseModal" tabindex="-1" aria-labelledby="close-case-title" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered"><div class="modal-content">
+        <div class="modal-header"><h2 class="modal-title h5" id="close-case-title">Chiudi la pratica</h2><button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Annulla"></button></div>
+        <form method="post" th:action="@{'/requests/' + ${request.id} + '/complete'}">
+            <div class="modal-body">
+                <p>La pratica sarà conclusa definitivamente. Assegnazione e appuntamento resteranno consultabili e non potranno più essere modificati.</p>
+                <label for="close-case-notes" class="form-label">Note di chiusura (facoltative)</label>
+                <textarea class="form-control" id="close-case-notes" name="outcomeNotes" rows="3" maxlength="1000"></textarea>
+            </div>
+            <div class="modal-footer"><button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Torna alla pratica</button><button type="submit" class="btn btn-primary">Conferma chiusura</button></div>
+        </form>
+    </div></div>
+</div>
+<div th:replace="~{layout/base :: scripts}"></div>
+</body>
+</html>

@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="it" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout/base :: head('PICUS — La rete solidale in Campania')}"></head>
+<body class="public-home">
+<a class="skip-link" href="#trova-aiuto">Vai alla mappa</a>
+<header class="public-header">
+    <a th:href="@{/}" class="picus-brand-lockup text-decoration-none" aria-label="PICUS Rete Solidale Campania">
+        <img class="banco-logo" th:src="@{/images/banco-alimentare.png}" alt="Banco Alimentare" width="152" height="43">
+        <span class="picus-product">
+            <span class="picus-network-mark" aria-hidden="true"><span></span><span></span><span></span></span>
+            <span>
+                <strong>PICUS</strong>
+                <small>Gestore online della rete solidale</small>
+            </span>
+        </span>
+    </a>
+<nav aria-label="Navigazione pubblica">
+        <a href="#come-funziona">Come ricevere aiuto</a>
+        <a href="#trova-aiuto" class="public-find-link">Trova un’organizzazione <span aria-hidden="true">↗</span></a>
+        <a th:href="@{/accedi}" class="public-access-link">Area riservata →</a>
+    </nav>
+</header>
+<main class="public-main">
+    <section class="public-hero">
+        <div>
+            <p class="public-eyebrow">PERSONE, TERRITORIO, SOLIDARIETÀ</p>
+            <h1>Un punto di ascolto.<br>Una rete <em>vicina a te.</em></h1>
+            <p>Trova un’organizzazione vicina a te, racconta il tuo bisogno e lasciati accompagnare nel percorso di richiesta. Puoi iniziare dalla mappa, senza registrarti.</p>
+            <a href="#trova-aiuto" class="public-hero-guide">Trova un’organizzazione sulla mappa ↓</a>
+        </div>
+
+    </section>
+    <section id="come-funziona" class="public-how public-start" aria-labelledby="public-start-title">
+        <div class="public-start-heading">
+            <div><p class="public-eyebrow">DA DOVE INIZIARE</p><h2 id="public-start-title">Cerchi aiuto? Bastano tre passi.</h2></div>
+            <p>Non devi conoscere già il nome della misura: parti dal tuo bisogno.</p>
+        </div>
+        <ol class="public-start-steps">
+            <li><span class="public-step-number" aria-hidden="true">01</span><h3>Trova l’organizzazione vicina</h3><p>Cerca il tuo comune nella mappa qui sotto e consulta la scheda dell’organizzazione del territorio.</p><a href="#trova-aiuto">Cerca sulla mappa →</a></li>
+            <li><span class="public-step-number" aria-hidden="true">02</span><h3>Spiega di cosa hai bisogno</h3><p>Rivolgiti all’organizzazione per esporre il tuo bisogno e richiedere la misura desiderata. Prima di andare, verifica orari e modalità di accesso.</p></li>
+            <li><span class="public-step-number" aria-hidden="true">03</span><h3>Ti aiutiamo a proseguire</h3><p>L’organizzazione accoglie la richiesta e si occupa di indirizzarla correttamente nella rete di assistenza.</p></li>
+        </ol>
+        <p class="public-start-caption">La mappa è il primo punto di orientamento. Il tuo punto di contatto è l’OPT, l’Organizzazione Partner Territoriale.</p>
+    </section>
+    <div class="public-layout-full">
+        <section id="trova-aiuto" class="public-map-card geo-results" aria-labelledby="map-title">
+            <div class="public-section-heading">
+                <p class="public-eyebrow">ORIENTATI NELLA RETE</p>
+                <h2 id="map-title">Organizzazioni vicine a te</h2>
+                <p>Consulta i risultati nella mappa oppure nell’elenco. Sono due modi per trovare lo stesso punto di ascolto.</p>
+            </div>
+            <p class="public-demo-note" role="note"><strong>Versione dimostrativa.</strong> Le sedi indicate come fittizie non sono punti reali di assistenza: non recarti a questi indirizzi. La presenza sulla mappa non conferma disponibilità, orari o accesso al servizio.</p>
+            <div class="public-search-unified"><form id="public-search-form" class="public-search-form" action="#trova-aiuto">            <label for="public-search" class="public-search-label">Dove cerchi aiuto?</label>
+            <div class="public-search-wrap">
+                <input id="public-search" type="search" placeholder="Inserisci il tuo comune o il nome di un’organizzazione" class="public-search" autocomplete="off" role="combobox" aria-autocomplete="list" aria-controls="public-comuni-dropdown" aria-expanded="false" aria-describedby="public-search-help">
+                <div id="public-comuni-dropdown" class="public-comuni-dropdown" role="listbox" aria-label="Comuni suggeriti" hidden></div>
+            </div>
+
+<button type="submit" class="public-cta">Trova un’organizzazione vicina →</button>
+<button type="button" id="public-location" class="public-location-button">Usa la mia posizione</button>
+<p id="public-search-help">Nessuna registrazione necessaria. Scegli un comune per ordinare i risultati per distanza.</p>
+<p id="public-location-status" role="status" aria-live="polite"></p></form></div>
+            <!-- Filtri di Prossimità e Raggio -->
+            <div class="public-proximity-bar mt-2 d-flex flex-wrap align-items-center justify-content-between gap-2">
+                <div class="d-flex align-items-center gap-1 flex-wrap" id="radius-btn-group">
+                    <span class="small fw-semibold text-muted me-1">Distanza in linea d’aria:</span>
+                    <button type="button" class="btn btn-sm radius-pill active" data-radius="all">Tutte le distanze</button>
+                    <button type="button" class="btn btn-sm radius-pill" data-radius="15">Entro 15 km</button>
+                    <button type="button" class="btn btn-sm radius-pill" data-radius="25">Entro 25 km</button>
+                    <button type="button" class="btn btn-sm radius-pill" data-radius="50">Entro 50 km</button>
+                </div>
+                <div id="active-comune-chip" style="display: none;">
+                    <span class="badge bg-light text-dark border py-1 px-2 d-inline-flex align-items-center gap-1 rounded-pill" style="font-size: 0.85rem;">
+                        <span>📍</span>
+                        <strong id="active-comune-name">Comune</strong>
+                        <button type="button" class="btn-close ms-1" style="font-size: 0.65rem;" id="clear-comune-btn" title="Rimuovi filtro comune"></button>
+                    </span>
+                </div>
+            </div>
+
+            <p id="public-count" role="status" aria-live="polite" class="mt-2"></p>
+            <div class="public-results-layout">
+            <div class="campania-map" data-mode="public" th:attr="data-boundary=@{/geo/campania.csv},data-context=@{/geo/italy-context.json}">
+                <div class="geo-map-toolbar">
+                    <button type="button" class="btn btn-light btn-sm" data-map-zoom="reset">Tutta la Campania</button>
+                    <button type="button" class="btn btn-light btn-sm" data-map-expand>Espandi</button>
+                </div>
+                <div id="public-map" class="geo-map-canvas" style="height:470px" aria-label="Mappa delle OPT in Campania"></div>
+                <p id="public-map-status" role="status" class="geo-map-message small">Caricamento mappa…</p>
+            </div>
+            <div id="public-office-list" class="public-office-list">
+                <article th:each="org : ${publicOffices}" class="public-office geo-provider" tabindex="-1"
+                         th:attr="data-name=${org.name},data-code=${org.id},data-city=${org.office.city},data-address=${org.office.address + ', ' + org.office.postcode + ' ' + org.office.city},data-lat=${org.office.latitude},data-lon=${org.office.longitude},data-demo=${org.office.demo}">
+                    <div>
+                        <h3 th:text="${org.name}"></h3>
+                        <p class="public-office-type">Organizzazione partner territoriale · <span th:text="${org.office.city}"></span></p>
+                        <span class="badge-org" th:text="${org.id}"></span>
+                        <span class="geo-demo" th:if="${org.office.demo}">Sede fittizia — demo</span>
+                        <p class="public-office-address" th:text="${org.office.address + ', ' + org.office.postcode + ' ' + org.office.city}"></p>
+                        <details class="public-office-details"><summary>Prima di recarti alla sede</summary><p>Conferma con l’organizzazione orari, servizi e modalità di accesso. Qui puoi spiegare il tuo bisogno: il personale si occuperà di indirizzare la richiesta.</p><p th:if="${org.office.demo}">Questo indirizzo è dimostrativo e non è un punto reale di assistenza.</p></details>
+                    </div>
+                    <button type="button" class="public-locate" th:attr="data-show-provider=${org.id}">Mostra sulla mappa ↗</button>
+                </article>
+            </div>
+            </div><!-- map and accessible results list -->
+        </section>
+    </div>
+
+</main>
+<footer class="public-footer">PICUS · Gestore online della rete solidale <span>Campania, una rete di prossimità</span></footer>
+<script th:src="@{/js/campania-comuni.js}"></script>
+<script th:src="@{/js/vendor/leaflet.js}" defer></script>
+<script th:src="@{/js/campania-map.js}" defer></script>
+<script th:src="@{/js/public-home.js}" defer></script>
+
+<button type="button" id="chat-launcher" class="picus-chat-launcher" aria-expanded="false" aria-controls="picus-chat">Hai una domanda? <span aria-hidden="true">✦</span></button>
+<section id="picus-chat" class="picus-chat" hidden aria-labelledby="chat-title" th:attr="data-endpoint=@{/api/public/chat},data-csrf=${_csrf.token},data-csrf-header=${_csrf.headerName}">
+ <header><div><strong id="chat-title">Assistente PICUS</strong><small>Ti aiutiamo a orientarti nella rete</small></div><button type="button" id="chat-close" aria-label="Chiudi assistente">×</button></header>
+ <div id="chat-messages" class="chat-messages" role="log" aria-live="polite" aria-relevant="additions"><p class="chat-message assistant">Ciao! Ti aiuto a capire come cercare supporto sul territorio. Da dove vuoi iniziare?</p></div>
+ <div class="chat-suggestions" aria-label="Domande suggerite"><button type="button">Ho bisogno di aiuto</button><button type="button">Come potete aiutarmi?</button><button type="button">Come cerco nella mappa?</button><button type="button">Serve registrarsi per cercare aiuto?</button></div>
+ <p class="chat-notice">Assistente AI: le risposte sono orientative. I messaggi vengono inviati a Groq. Non inserire dati personali o sanitari.</p>
+ <form id="chat-form"><label for="chat-question" class="visually-hidden">La tua domanda</label><input id="chat-question" maxlength="800" required placeholder="Scrivi una domanda…" autocomplete="off"><button type="submit">Invia</button></form>
+ <p id="chat-status" class="chat-status" role="status"></p><a class="chat-map-link" href="#trova-aiuto">Vai alla mappa delle organizzazioni →</a>
+</section>
+<script th:src="@{/js/picus-chat.js}" defer></script>
+</body>
+</html>

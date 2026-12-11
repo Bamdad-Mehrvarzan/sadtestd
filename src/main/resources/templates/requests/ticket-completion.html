@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="it" xmlns:th="http://www.thymeleaf.org"><body>
+<section th:fragment="completion-callout" th:if="${currentUser.banco and !request.status.final}" class="card ticket-completion-callout mb-4" th:classappend="${request.readyToComplete ? 'is-ready' : ''}" aria-labelledby="ticket-completion-title">
+    <div class="ticket-completion-summary">
+        <div>
+            <span class="ticket-label">Ultimo passaggio</span>
+            <h2 id="ticket-completion-title">Completamento del servizio</h2>
+            <p th:text="${request.readyToComplete ? 'Il servizio è stato erogato? Registra l’esito e concludi il ticket.' : (request.assignmentStatus.name() == 'ACCETTATO' ? 'Conferma prima un appuntamento. Potrai poi registrare l’esito del servizio.' : 'Disponibile dopo l’accettazione dell’incarico e la conferma di un appuntamento.')}"></p>
+        </div>
+        <button type="button" class="btn ticket-complete-button" th:classappend="${request.readyToComplete ? 'btn-primary banco-primary-action' : 'btn-secondary'}"
+                th:disabled="${!request.readyToComplete}" data-bs-toggle="collapse" data-bs-target="#completionForm" aria-expanded="false" aria-controls="completionForm">✓ Completa ticket</button>
+    </div>
+    <div id="completionForm" class="collapse" th:if="${request.readyToComplete}">
+        <div class="ticket-completion-form">
+            <form method="post" th:action="@{'/requests/' + ${request.id} + '/complete'}">
+                <label for="completionNotes" class="form-label">Esito per l'OPT richiedente</label>
+                <textarea id="completionNotes" name="outcomeNotes" maxlength="1000" rows="3" required class="form-control mb-3">Richiesta accolta: l'erogatore ha completato la fornitura del servizio.</textarea>
+                <button type="submit" class="btn btn-primary">Completa e Comunica Esito</button>
+            </form>
+        </div>
+    </div>
+</section>
+</body></html>

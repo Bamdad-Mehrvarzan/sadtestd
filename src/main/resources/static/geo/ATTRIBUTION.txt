@@ -1,0 +1,17 @@
+Confini amministrativi Campania: ISTAT, distribuiti da geojson-italy (già Openpolis), CC BY 4.0.
+Fonte: https://github.com/guglielmo/geojson-italy/blob/main/geojson/limits_IT_regions.geojson
+Licenza: https://creativecommons.org/licenses/by/4.0/
+Estratta solo Campania, convertiti gli anelli in CSV WGS84 (longitudine,latitudine); nessuna semplificazione.
+Scaricato 19/11/2026. Le sedi PICUS sono fittizie, i punti sono convenzionali nei comuni indicati.
+
+Contesto italiano e confini provinciali: stesso dataset ISTAT / geojson-italy, CC BY 4.0.
+Fonte province: https://github.com/guglielmo/geojson-italy/blob/main/geojson/limits_IT_provinces.geojson
+italy-context.json: tutte le regioni italiane, semplificate solo per visualizzazione (Douglas–Peucker, 0,001 gradi), e le cinque province campane (Napoli è città metropolitana), coordinate arrotondate a 5 decimali. Etichette posizionate per leggibilità.
+campania-comuni.json: 550 comuni della Campania con coordinate centroide (latitudine, longitudine) e provincia di appartenenza, derivati da ISTAT / RP92/comuni-italiani, licenza CC BY 4.0. Usati localmente per il calcolo delle distanze e la ricerca di prossimità.
+Il confine di validazione e il calcolo delle distanze non sono modificati.
+
+La mappa stradale usa OpenStreetMap Standard (tile.openstreetmap.org), © OpenStreetMap contributors (ODbL), con attribuzione visibile.
+https://www.openstreetmap.org/copyright
+https://operations.osmfoundation.org/policies/tiles/
+Leaflet 1.9.4, BSD-2-Clause: distribuita localmente in static/js/vendor e static/css/leaflet.css. Licenza: static/js/vendor/LEAFLET-LICENSE.txt.
+Le immagini stradali sono richieste solo per la vista attiva; nessun pre-download o archivio offline.

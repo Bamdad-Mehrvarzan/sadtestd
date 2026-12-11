@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="it" xmlns:th="http://www.thymeleaf.org"><body>
+<section th:fragment="provider-picker" th:if="${currentUser.banco and request.assignmentEditable}" id="ticket-management" class="provider-selection-inline" aria-label="Selezione dell’erogatore" data-provider-picker-inline>
+                <div class="geo-results provider-picker-results" id="geo-search" th:with="requesterTown=${request.originMunicipality}, origin=${requesterOrganization != null ? requesterOrganization.office : null}">
+                    <div class="provider-picker-tools">
+                        <div class="provider-picker-origin"><div class="geo-requester-town" th:if="${requesterTown != null and !requesterTown.isBlank()}">
+                                    <span>Comune dell'assistito</span>
+                                    <strong th:text="${requesterTown}">Salerno</strong>
+                                </div><p class="small text-muted mb-0">Distanze in linea d’aria dal comune dell’assistito.</p></div>
+                        <div class="provider-picker-town"><form class="geo-town-search" role="search" aria-label="Cerca un comune sulla mappa">
+                                    <label for="requester-town-search" class="form-label small">Cerca un comune</label>
+                                    <div class="geo-town-search-controls">
+                                        <input id="requester-town-search" name="town" type="search" class="form-control form-control-sm" list="requester-town-options" th:value="${requesterTown}" placeholder="Es. Aversa (CE)" autocomplete="off" required aria-describedby="requester-town-help">
+                                        <datalist id="requester-town-options"></datalist>
+                                        <button class="btn btn-primary btn-sm" type="submit">Cerca</button>
+                                    </div>
+                                    <p id="requester-town-help" class="small text-muted mt-2 mb-0">Il punto rosso indica il centro del comune. La ricerca sposta solo la mappa.</p>
+                                    <p class="geo-town-feedback small mt-1 mb-2" role="status" aria-live="polite"></p>
+                                </form></div>
+                        <div class="provider-picker-radius"><form method="get" th:action="@{/requests/{id}(id=${request.id},panel='assignment')}" class="geo-radius-form">
+                                    <input type="hidden" name="panel" value="assignment">
+                                    <label for="radiusKm" class="form-label small">Filtra erogatori per distanza</label>
+                                    <select id="radiusKm" name="radiusKm" class="form-select form-select-sm" aria-describedby="provider-radius-help" th:disabled="${distanceOrigin == null or !hasSearchableProviders}">
+                                        <option th:each="radius : ${radiusProviderCounts}" th:value="${radius.key}"
+                                                th:selected="${radiusKm != null and radiusKm == radius.key}"
+                                                th:disabled="${radius.value == 0}"
+                                                th:text="${radius.key + ' km' + (radius.value == 0 ? ' — nessun erogatore' : (' (' + radius.value + (radius.value == 1 ? ' erogatore)' : ' erogatori)')))}"></option>
+                                        <option th:if="${radiusKm != null and radiusKm != 5 and radiusKm != 10 and radiusKm != 25 and radiusKm != 50 and radiusKm != 75}" th:value="${radiusKm}" selected th:text="${radiusKm + ' km'}"></option>
+                                    <option value="" th:selected="${radiusKm == null}">Tutta la Campania</option>
+</select>
+                                    <button class="btn btn-outline-primary btn-sm" type="submit" th:disabled="${distanceOrigin == null or !hasSearchableProviders}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4h18l-7 8v7l-4 2v-9L3 4Z"/></svg>Filtra</button>
+                                </form><p id="provider-radius-help" class="small text-muted mt-2 mb-0">Limita gli erogatori mostrati su mappa ed elenco.</p></div>
+                        <p th:if="${distanceOrigin == null}" class="small text-warning mb-0">Comune dell'assistito non localizzato. Gli erogatori sono mostrati senza distanza.</p>
+                        <p th:if="${locationError}" th:text="${locationError}" class="small text-danger mb-0" role="alert"></p>
+                    </div>
+                    <section class="provider-map-area" aria-label="Mappa degli erogatori">
+                                    <h3 class="h6">Mappa degli erogatori</h3>
+                                    <div class="campania-map" data-mode="providers" th:attr="data-boundary=@{/geo/campania.csv},data-context=@{/geo/italy-context.json},data-lat=${origin != null and origin.located ? origin.latitude : null},data-lon=${origin != null and origin.located ? origin.longitude : null},data-radius=${radiusKm},data-distance-lat=${distanceOrigin != null ? distanceOrigin.latitude : null},data-distance-lon=${distanceOrigin != null ? distanceOrigin.longitude : null},data-requester-town=${requesterTown},data-towns=@{/geo/campania-comuni.json}">
+                                        <div class="geo-map-toolbar"><button type="button" class="btn btn-sm btn-light" data-map-requester disabled>Centra richiedente</button><button type="button" class="btn btn-sm btn-light" data-map-zoom="reset">Centra ricerca</button><button type="button" class="btn btn-sm btn-light" data-map-expand aria-expanded="false">Espandi</button></div>
+                                        <div class="geo-requester-map" th:if="${requesterTown != null and !requesterTown.isBlank()}">
+                                            Comune dell'assistito: <strong th:text="${requesterTown}">Salerno</strong>
+                                        </div>
+                                        <div class="geo-map-canvas" role="region" aria-label="Campania: comune dell’assistito in rosso, sede OPT in arancione, erogatori in verde. Seleziona un punto per trovare l'erogatore nell'elenco."></div>
+                                        <div class="geo-map-message small" aria-live="polite">Caricamento mappa…</div>
+                                    </div>
+                                    <p class="small text-muted mt-2 mb-1">Trascina per spostarti. Usa la rotella o i pulsanti per lo zoom; seleziona un punto per i dettagli.</p>
+                                    <p class="small text-muted mt-1 mb-1"><span class="geo-key requester"></span> Comune dell’assistito <span class="geo-key origin ms-2"></span> Sede OPT richiedente <span class="geo-key provider ms-2"></span> Erogatori <span class="geo-search-key" hidden><span class="geo-key searched ms-2"></span> Comune cercato</span> <span class="geo-key land ms-2"></span> Altre regioni <span class="geo-key province ms-2"></span> Confini provinciali</p>
+                                    <p class="geo-attribution">Confini: ISTAT / <a href="https://github.com/guglielmo/geojson-italy" target="_blank" rel="noopener">geojson-italy</a>, CC BY 4.0. Cartografia stradale © OpenStreetMap contributors. Connessione Internet richiesta.</p>
+                                </section>
+                    <section class="ticket-candidates" aria-label="Erogatori compatibili">
+                        <h3 class="h6">Scegli l’erogatore</h3>
+                        <p class="small text-muted mt-3"><strong th:text="${#lists.size(eligibleProviders)}"></strong> erogatori per <strong th:text="${request.measureCode}"></strong><span th:if="${radiusKm != null}" th:text="${' entro ' + radiusKm + ' km'}"></span>.</p>
+                        <p th:if="${#lists.isEmpty(eligibleProviders)}" class="small text-muted">Nessun erogatore compatibile con il filtro selezionato. Amplia il raggio o seleziona tutta la Campania.</p>
+                        
+                        <div th:if="${eligibleProviders != null and not #lists.isEmpty(eligibleProviders)}" class="list-group mb-3 border rounded ticket-provider-list">
+                            <div th:each="p : ${eligibleProviders}" class="list-group-item ticket-provider geo-provider" tabindex="-1"
+                                 th:id="${'provider-' + p.optId}" th:attr="data-name=${p.name},data-code=${p.optId},data-city=${p.office != null ? p.office.city : null},data-lat=${p.located() ? p.office.latitude : null},data-lon=${p.located() ? p.office.longitude : null}">
+                                <div>
+                                    <strong class="text-dark small" th:text="${p.name}">Caritas Territoriale</strong>
+                                    <div class="geo-distance" th:text="${p.distanceLabel()}"></div>
+                                    <button th:if="${p.located()}" type="button" class="geo-show-provider" th:attr="data-show-provider=${p.optId}">Mostra sulla mappa</button>
+                                    <div th:if="${p.office != null}" class="small text-muted mt-1"><span th:text="${p.office.city}"></span><span th:if="${p.office.demo}" class="geo-demo">Sede fittizia</span></div>
+                                    <div th:if="${#strings.equalsIgnoreCase(request.assignedProviderOptId, p.optId) and request.assignmentStatus.name() == 'RIFIUTATO'}"
+                                         class="small text-danger fw-semibold mt-1">Ha rifiutato questo incarico</div>
+                                    <div class="small text-muted mt-1">Codice: <span class="badge-org" th:text="${p.optId}">OPT-1</span></div>
+                                </div>
+                                <form th:action="@{'/requests/' + ${request.id} + '/assign-provider'}" method="post" class="provider-assignment-form"
+                                      th:with="changing=${request.assignedProviderOptId != null and request.assignmentStatus.name() != 'RIFIUTATO' and !#strings.equalsIgnoreCase(request.assignedProviderOptId, p.optId)}">
+                                    <details th:if="${changing}" class="provider-change" th:open="${selectedProviderOptId != null and #strings.equalsIgnoreCase(selectedProviderOptId, p.optId)}">
+                                        <summary class="btn btn-sm btn-outline-primary py-1 px-2">Assegna</summary>
+                                        <div class="provider-change-panel">
+                                            <strong>Cambia erogatore</strong>
+                                            <p class="small mb-2">Il nuovo destinatario sarà <strong th:text="${p.name}"></strong> (<span th:text="${p.optId}"></span>) e dovrà accettare l'incarico.</p>
+                                            <label class="form-label d-block">Motivo del cambio <span class="text-danger">*</span>
+                                                <textarea name="reason" class="form-control mt-1" rows="3" maxlength="1000" required th:text="${selectedProviderOptId != null and #strings.equalsIgnoreCase(selectedProviderOptId, p.optId) ? providerChangeReason : ''}" placeholder="Spiega perché stai cambiando erogatore"></textarea>
+                                            </label>
+                                            <p class="small text-muted mb-2">Il motivo sarà conservato nello storico di questo ticket.</p>
+                                            <button type="submit" class="btn btn-primary btn-sm">Conferma cambio</button>
+                                        </div>
+                                    </details>
+                                    <input type="hidden" name="providerOptId" th:value="${p.optId}">
+                                    <button th:unless="${changing}" type="submit" class="btn btn-sm btn-outline-primary py-1 px-2"
+                                            th:disabled="${request.assignedProviderOptId == p.optId and request.assignmentStatus.name() != 'RIFIUTATO'}"
+                                            th:text="${#strings.equalsIgnoreCase(request.assignedProviderOptId, p.optId) ? (request.assignmentStatus.name() == 'RIFIUTATO' ? 'Riassegna' : 'Destinatario attuale') : 'Assegna'}">Assegna</button>
+                                </form>
+                            </div>
+                        </div>
+                        </section>
+                </div>
+
+</section>
+</body></html>

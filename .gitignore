@@ -1,0 +1,11 @@
+target/
+data/
+.idea/
+.vscode/
+*.iml
+.DS_Store
+.env
+*.log
+application-local.properties
+application-local.yml
+/config/chat-local.properties

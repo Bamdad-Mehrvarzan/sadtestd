@@ -1,0 +1,12 @@
+(() => {
+ const panel=document.getElementById('picus-chat');if(!panel)return;
+ const launcher=document.getElementById('chat-launcher'),close=document.getElementById('chat-close'),input=document.getElementById('chat-question'),form=document.getElementById('chat-form'),log=document.getElementById('chat-messages'),status=document.getElementById('chat-status');
+ let busy=false;
+ function open(value){panel.hidden=!value;launcher.setAttribute('aria-expanded',String(value));if(value)input.focus();else launcher.focus();}
+ launcher.addEventListener('click',()=>open(panel.hidden));close.addEventListener('click',()=>open(false));panel.addEventListener('keydown',e=>{if(e.key==='Escape')open(false);});panel.querySelector('.chat-map-link').addEventListener('click',()=>open(false));
+ function add(text,role){const p=document.createElement('p');p.className='chat-message '+role;p.textContent=text;log.appendChild(p);while(log.children.length>24)log.firstElementChild.remove();log.scrollTop=log.scrollHeight;}
+ async function send(question){if(busy||!question.trim())return;busy=true;add(question,'user');input.value='';status.textContent='Sto preparando la risposta…';log.setAttribute('aria-busy','true');form.querySelector('button').disabled=true;panel.querySelectorAll('.chat-suggestions button').forEach(b=>b.disabled=true);
+ const timeout=new AbortController();const timer=setTimeout(()=>timeout.abort(),30000);
+ try{const headers={'Content-Type':'application/json'};headers[panel.dataset.csrfHeader]=panel.dataset.csrf;const response=await fetch(panel.dataset.endpoint,{method:'POST',headers,body:JSON.stringify({message:question}),signal:timeout.signal});const data=await response.json();if(typeof data.reply!=='string')throw new Error();add(data.reply,'assistant');status.textContent=response.ok?'':'Puoi riprovare più tardi o consultare la mappa.';}catch(_){add('Non riesco a rispondere adesso. Puoi consultare la mappa delle OPT o riprovare più tardi.','assistant');status.textContent='Invio non riuscito.';}finally{clearTimeout(timer);busy=false;log.removeAttribute('aria-busy');form.querySelector('button').disabled=false;panel.querySelectorAll('.chat-suggestions button').forEach(b=>b.disabled=false);}}
+ form.addEventListener('submit',e=>{e.preventDefault();send(input.value.trim());});panel.querySelectorAll('.chat-suggestions button').forEach(b=>b.addEventListener('click',()=>send(b.textContent)));
+})();

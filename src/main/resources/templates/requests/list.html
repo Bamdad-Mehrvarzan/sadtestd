@@ -1,0 +1,872 @@
+<!DOCTYPE html>
+<html lang="it" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout/base :: head('PICUS - Gestione Richieste')}">
+    <meta charset="UTF-8">
+    <title>PICUS - Gestione Richieste</title>
+</head>
+<body>
+
+<!-- Navbar Semplificata Centralizzata -->
+<nav th:replace="~{layout/base :: navbar}"></nav>
+
+<main class="container mb-5" id="main-content">
+
+
+    <header class="workspace-heading">
+        <div><p class="eyebrow">PICUS · Rete solidale</p>
+            <h1 th:text="${sectionTitle}">Panoramica operativa</h1>
+            <p class="text-muted mb-0" th:text="${activeSection == 'home' ? 'Una vista sulle richieste e sulle prossime attività della rete.' : 'Consulta i dati e gestisci le attività della tua area.'}"></p>
+        </div>
+        <a th:if="${currentUser.opt and (activeSection == 'home' or activeSection == 'requests')}" th:href="@{/requests/new}" class="btn btn-primary">+ Nuova richiesta</a>
+        <button th:if="${currentUser.banco and activeSection == 'home'}" type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#registraOptModal">+ Aggiungi OPT / Operatore</button>
+    </header>
+    <!-- Feedback Messages -->
+    <div th:if="${successMessage}" class="alert alert-success alert-dismissible fade show shadow-sm" role="alert">
+        <span th:text="${successMessage}"></span>
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Chiudi messaggio"></button>
+    </div>
+    <div th:if="${errorMessage}" class="alert alert-danger alert-dismissible fade show shadow-sm" role="alert">
+        <strong th:text="${errorMessage}"></strong>
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Chiudi messaggio"></button>
+    </div>
+
+    <section th:if="${activeSection == 'home'}" aria-label="Homepage">
+        <div class="overview-grid" th:if="${currentUser.banco}">
+            <a th:href="@{/requests(section='requests')}" class="overview-card"><span>Richieste ricevute</span><strong th:text="${totalRequestCount}">0</strong><small>Apri tutte le richieste →</small></a>
+            <a th:href="@{/requests(section='requests',status='INVIATA')}" class="overview-card"><span>Da prendere in carico</span><strong th:text="${incomingCount}">0</strong><small>Avvia la gestione →</small></a>
+            <a th:href="@{/requests(section='requests',status='DA_RIASSEGNARE')}" class="overview-card"><span>Da riassegnare</span><strong th:text="${reassignmentCount}">0</strong><small>Trova un nuovo erogatore →</small></a>
+        </div>
+        <div class="overview-grid" th:if="${currentUser.hasOptAccess()}">
+            <a th:href="@{/requests(section='tasks')}" class="overview-card"><span>Incarichi da confermare</span><strong th:text="${pendingAssignmentCount}">0</strong><small>Accetta o rifiuta →</small></a>
+            <a th:href="@{/requests(section='tasks')}" class="overview-card"><span>Incarichi accettati</span><strong th:text="${acceptedAssignmentCount}">0</strong><small>Segui le attività →</small></a>
+            <a th:if="${currentUser.opt}" th:href="@{/requests(section='requests')}" class="overview-card"><span>Richieste inviate</span><strong th:text="${requestedCount}">0</strong><small>Monitora le tue richieste →</small></a>
+            <a th:if="${currentUser.operatore}" th:href="@{/requests(section='services')}" class="overview-card"><span>Servizi offerti</span><strong th:text="${#lists.size(mySupportedCodes)}">0</strong><small>Aggiorna le competenze →</small></a>
+        </div>
+        <section class="card mb-4 home-activity">
+            <div class="card-header d-flex align-items-center justify-content-between">
+                <h2 class="section-title" th:text="${currentUser.banco ? 'Richieste da gestire' : 'In attesa della tua risposta'}">Richieste da gestire</h2>
+                <a th:href="@{/requests(section=${currentUser.banco ? 'requests' : 'tasks'})}" class="home-view-all">Vedi tutti →</a>
+            </div>
+            <div class="card-body">
+                <p th:if="${#lists.isEmpty(attentionRequests)}" class="text-muted mb-0">Nessuna attività in attesa.</p>
+                <div th:each="item : ${attentionRequests}" class="home-activity-item">
+                    <div class="home-request-info">
+                        <div class="home-request-meta">
+                            <span class="badge-code" th:text="${item.displayCode}"></span>
+                            <span class="small text-muted">Inviata il <time th:datetime="${item.createdAt}" th:text="${#temporals.format(item.createdAt, 'dd/MM/yyyy HH:mm')}"></time></span>
+                            <span><span class="text-muted small">OPT richiedente:</span>
+                                <strong th:text="${homeRequesterNames[item.optId]}"></strong>
+                                <span class="badge-org ms-1" th:text="${item.optId}"></span>
+                            </span>
+                        </div>
+                        <p class="home-request-measure"><span class="text-muted small">Misura:</span>
+                            <strong th:text="${homeMeasureTitles[item.measureCode]}"></strong>
+                            <span class="badge-code ms-1" th:text="${item.measureCode}"></span>
+                        </p>
+                        <p class="my-2" th:text="${item.description}"></p>
+                        <span class="badge-status" th:classappend="${item.progressBadgeClass}" th:text="${item.progressLabel}"></span>
+                    </div>
+                    <a th:href="@{'/requests/' + ${item.id}}" class="btn btn-outline-primary btn-sm" th:text="${currentUser.banco ? 'Gestisci →' : 'Rispondi →'}">Gestisci →</a>
+                </div>
+            </div>
+        </section>
+    </section>
+
+    <!-- ======================================================== -->
+    <!-- VISTA BANCO                                              -->
+    <!-- ======================================================== -->
+    <div th:if="${currentUser != null and currentUser.banco}">
+
+
+        <!-- 3. Tabella Richieste Totali per il Banco -->
+        <div class="card mb-4 workspace-section" id="richieste" th:if="${activeSection == 'requests'}">
+            <div class="card-header py-3">
+                <div><h2 class="section-title">Richieste di servizio</h2><p class="section-description">Apri una richiesta per prenderla in carico, assegnarla o registrarne l’esito.</p></div>
+            </div>
+            <div class="card-body p-0">
+                <div class="table-toolbar">
+                    <div class="search-field"><label for="requestSearch">Cerca una richiesta</label><input id="requestSearch" class="form-control" type="search" placeholder="Codice, organizzazione o fabbisogno" data-search-for="requestTable"></div>
+                    <div><label for="requestStatus">Stato</label><select id="requestStatus" class="form-select" data-status-for="requestTable"><option value="">Tutti gli stati</option><option value="INVIATA">Da prendere in carico</option><option value="DA_RIASSEGNARE">Da riassegnare</option><option value="IN_PROGRAMMAZIONE">In programmazione</option><option value="APPUNTAMENTO_CONFERMATO">Appuntamento confermato</option><option value="COMPLETATA">Completata</option><option value="RIFIUTATA">Rifiutata</option><option value="ANNULLATA">Annullata</option></select></div>
+                </div>
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0" id="requestTable" data-paginated data-page-size="6">
+                        <thead>
+                            <tr>
+                                <th>Codice</th>
+                                <th>Data invio</th>
+                                <th>Richiedente</th>
+                                <th>Misura</th>
+                                <th>Fabbisogno</th>
+                                <th>Erogatore</th>
+                                <th>Stato</th>
+                                <th class="text-end">Azione</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr th:if="${#lists.isEmpty(requests)}">
+                                <td colspan="8" class="p-0">
+                                    <div class="picus-empty-state">
+                                        <svg class="picus-empty-state-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+                                        </svg>
+                                        <div class="picus-empty-state-title">Nessuna richiesta nel sistema</div>
+                                        <div class="picus-empty-state-text">Non sono ancora pervenute richieste di servizio inoltrate dalle OPT del territorio.</div>
+                                    </div>
+                                </td>
+                            </tr>
+                            <tr th:each="req : ${requests}" data-table-row th:data-status="${req.stage.name()}" th:data-assignment="${req.assignmentStatus.name()}">
+                                <td><span class="badge-code" th:title="${req.code}" th:text="${req.displayCode}">REQ-001</span></td>
+                                <td class="request-date"><time th:datetime="${req.createdAt}" th:text="${#temporals.format(req.createdAt, 'dd/MM/yyyy HH:mm')}"></time></td>
+                                <td><span class="badge-org" th:text="${req.optId}">OPT-1</span></td>
+                                <td><span class="badge-code" th:text="${req.measureCode}">MIS-01</span></td>
+                                <td>
+                                    <div class="text-truncate" style="max-width: 250px;" th:text="${req.description}">Descrizione...</div>
+                                    <div class="small text-muted d-flex align-items-center gap-1 mt-1">
+                                        <span th:if="${req.nucleoFamiliare}" class="badge bg-light text-secondary border py-0 px-1" style="font-size: 0.72rem;">
+                                            Famiglia (<span th:text="${req.peopleCount}"></span>)
+                                        </span>
+                                        <span th:unless="${req.nucleoFamiliare}" class="badge bg-light text-secondary border py-0 px-1" style="font-size: 0.72rem;">
+                                            Singolo
+                                        </span>
+                                        <span th:if="${req.originMunicipality != null and !req.originMunicipality.isBlank()}" class="small text-muted" th:text="${'· ' + req.originMunicipality}"></span>
+                                    </div>
+                                </td>
+                                <td>
+                                    <span th:if="${req.assignedProviderOptId != null}" class="badge-org" th:text="${req.assignedProviderOptId}">OPT-1</span>
+                                    <span th:if="${req.assignedProviderOptId == null}" class="text-muted small fst-italic">Da assegnare</span>
+                                </td>
+                                <td>
+                                    <span class="badge-status" th:classappend="${req.progressBadgeClass}" th:data-stage="${req.stage.name()}" th:text="${req.progressLabel}"></span>
+                                </td>
+                                <td class="text-end">
+                                    <a th:href="@{'/requests/' + ${req.id}}" class="btn btn-outline-primary btn-sm py-1 px-2">Apri richiesta</a>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+
+        <!-- 1. Catalogo misure e servizi (Banco) -->
+        <div class="card mb-4 workspace-section" id="catalogo" th:if="${activeSection == 'catalog'}">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <div class="d-flex align-items-center gap-2">
+                    <h5 class="mb-0">Catalogo misure e servizi</h5>
+                    <span class="badge bg-light text-secondary border fw-normal" th:text="${(allMeasures != null ? #lists.size(allMeasures) : 0) + ' Misure a Catalogo'}">3 Misure a Catalogo</span>
+                </div>
+                <div class="d-flex align-items-center gap-2">
+                    <input type="text" 
+                           class="form-control form-control-sm" 
+                           style="width: 210px;" 
+                           aria-label="Cerca una misura" placeholder="Cerca misura..." 
+                           data-search-for="catalogTable">
+                    <button type="button" class="btn btn-primary btn-sm fw-medium text-nowrap" data-bs-toggle="modal" data-bs-target="#creaMisuraModal">
+                        + Nuova Misura
+                    </button>
+                </div>
+            </div>
+            <div class="card-body p-0">
+                <div class="table-responsive" >
+                    <table class="table table-hover align-middle mb-0" id="catalogTable" data-paginated data-page-size="5">
+                        <thead>
+                            <tr>
+                                <th style="width: 110px;">Codice</th>
+                                <th style="width: 250px;">Titolo Misura</th>
+                                <th>Descrizione Servizio</th>
+                                <th style="width: 100px;">Stato</th>
+                                <th style="width: 200px;" class="text-end">Azioni</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr th:if="${#lists.isEmpty(allMeasures)}">
+                                <td colspan="5" class="p-0">
+                                    <div class="picus-empty-state">
+                                        <svg class="picus-empty-state-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"></path>
+                                        </svg>
+                                        <div class="picus-empty-state-title">Nessuna misura configurata</div>
+                                        <div class="picus-empty-state-text">Aggiungi la prima misura di assistenza al catalogo del Banco per renderla disponibile alle OPT.</div>
+                                        <button type="button" class="btn btn-primary btn-sm" data-bs-toggle="modal" data-bs-target="#creaMisuraModal">
+                                            + Aggiungi Misura
+                                        </button>
+                                    </div>
+                                </td>
+                            </tr>
+                            <tr th:each="m : ${allMeasures}" class="catalog-row" data-table-row>
+                                <td><span class="badge-code" th:text="${m.code}">MIS-01</span></td>
+                                <td class="fw-semibold text-dark" th:text="${m.title}">Pacco Alimentare</td>
+                                <td class="small text-muted" th:text="${m.description}">Distribuzione mensile beni...</td>
+                                <td>
+                                    <span th:if="${m.active}" class="badge bg-success-subtle text-success border border-success-subtle fw-medium">Attiva</span>
+                                    <span th:if="${!m.active}" class="badge bg-light text-muted border">Disattivata</span>
+                                </td>
+                                <td class="text-end table-actions">
+                                    <button type="button" class="btn btn-outline-primary btn-sm me-1 py-1 px-2"
+                                            th:data-code="${m.code}"
+                                            th:data-title="${m.title}"
+                                            th:data-desc="${m.description}"
+                                            th:data-active="${m.active}"
+                                            onclick="openEditMeasureModal(this)">
+                                        Modifica
+                                    </button>
+                                    <form th:action="@{/requests/catalog/delete}" method="post" class="d-inline"
+                                          onsubmit="return confirm('Confermi l\'eliminazione della misura ' + this.code.value + '?');">
+                                        <input type="hidden" name="code" th:value="${m.code}">
+                                        <button type="submit" class="btn btn-outline-danger btn-sm py-1 px-2">Elimina</button>
+                                    </form>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- 2. Organizzazioni e operatori -->
+        <div class="card mb-4 workspace-section" id="organizzazioni" th:if="${activeSection == 'organizations'}">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h5 class="mb-0">Organizzazioni e operatori</h5>
+                <button type="button" class="btn btn-outline-primary btn-sm fw-medium" data-bs-toggle="modal" data-bs-target="#registraOptModal">
+                    + Registra OPT / Operatore
+                </button>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-5">
+                        <label for="optSelector" class="form-label small fw-semibold text-muted mb-1">Organizzazione o operatore</label>
+                        <select id="optSelector" class="form-select form-select-sm" onchange="showOptProfile(this.value)">
+                            <option value="">Scegli un’organizzazione o un operatore</option>
+                            <option th:each="opt : ${optOrganizations}" 
+                                    th:value="${opt.id}" 
+                                    th:text="${opt.name + ' (' + opt.id + ')'}">Caritas Territoriale (OPT-1)</option>
+                        </select>
+                        <div class="form-text text-muted mt-2 small">
+                            Consulta i servizi disponibili e gli incarichi affidati a ciascun erogatore.
+                        </div>
+                    </div>
+                    <div class="col-md-7 mt-3 mt-md-0">
+                        <!-- Placeholder se nessuna OPT selezionata -->
+                        <div id="optProfilePlaceholder" class="p-4 bg-light rounded border text-center text-muted small">
+                            <svg class="d-block mx-auto mb-2 text-secondary" style="width: 28px; height: 28px; opacity: 0.6;" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"></path>
+                            </svg>
+                            Scegli un erogatore per visualizzare i suoi servizi e gli incarichi ricevuti.
+                        </div>
+
+                        <!-- Pannelli di dettaglio per ciascuna OPT -->
+                        <div th:each="profile : ${optProfiles}" 
+                             th:id="'opt-details-' + ${profile.optId}" 
+                             class="opt-profile-panel" 
+                             style="display: none;">
+                            
+                            <div class="p-3 bg-white rounded border">
+                                <div class="d-flex justify-content-between align-items-center mb-2 pb-2 border-bottom">
+                                    <h6 class="fw-bold text-dark mb-0" th:text="${profile.optName + ' (' + profile.optId + ')'}">Caritas Territoriale (OPT-1)</h6>
+                                    <span class="badge bg-light text-secondary border">Erogatore</span>
+                                </div>
+                                <p class="small text-muted mb-3">
+                                    Servizi e interventi disponibili per la rete territoriale.
+                                </p>
+
+                                <section class="office-card mb-3" th:with="office=${organizationOffices[profile.optId]}">
+                                    <h3 class="h6">Sede in Campania</h3>
+                                    <p class="small mb-2" th:if="${office != null}"><span th:text="${office.address + ', ' + office.postcode + ' ' + office.city}"></span><span th:if="${office.demo}" class="geo-demo">Sede fittizia</span></p>
+                                    <p class="small text-muted" th:if="${office == null}">Sede da configurare.</p>
+                                    <details><summary class="small">Modifica indirizzo e posizione</summary>
+                                        <form th:action="@{'/requests/organizations/' + ${profile.optId} + '/office'}" method="post" class="office-form mt-3">
+                                            <label class="form-label small w-100">Indirizzo<input name="address" maxlength="250" required class="form-control form-control-sm" th:value="${office != null ? office.address : ''}"></label>
+                                            <div class="row g-2"><label class="form-label small col-8">Comune<input name="city" maxlength="100" required class="form-control form-control-sm" th:value="${office != null ? office.city : ''}"></label>
+                                            <label class="form-label small col-4">CAP<input name="postcode" inputmode="numeric" pattern="[0-9]{5}" maxlength="5" required class="form-control form-control-sm" th:value="${office != null ? office.postcode : ''}"></label></div>
+                                            <div class="row g-2"><label class="form-label small col-6">Latitudine<input name="latitude" type="number" step="any" required class="form-control form-control-sm" th:value="${office != null ? office.latitude : ''}"></label>
+                                            <label class="form-label small col-6">Longitudine<input name="longitude" type="number" step="any" required class="form-control form-control-sm" th:value="${office != null ? office.longitude : ''}"></label></div>
+                                            <p class="small text-muted">Clicca sulla mappa per scegliere il punto, oppure inserisci le coordinate. Indirizzo e comune si compilano a mano: non viene usato alcun servizio di geocodifica. Sono ammesse solo sedi in Campania.</p>
+                                            <div class="campania-map" data-mode="office" th:attr="data-boundary=@{/geo/campania.csv},data-context=@{/geo/italy-context.json},data-lat=${office != null ? office.latitude : null},data-lon=${office != null ? office.longitude : null}">
+                                                <div class="geo-map-canvas" role="region" aria-label="Seleziona la sede sulla mappa della Campania; in alternativa usa i campi delle coordinate."></div>
+                                                <p class="geo-map-message small" aria-live="polite">Caricamento mappa…</p>
+                                            </div>
+                                            <p class="geo-attribution">Confini: ISTAT / geojson-italy, CC BY 4.0.</p>
+                                            <label class="small d-flex gap-2 align-items-center mb-3"><input type="checkbox" name="demo" value="true" th:checked="${office == null or office.demo}"> Sede fittizia per la demo</label>
+                                            <button type="submit" class="btn btn-primary btn-sm">Salva sede</button>
+                                        </form>
+                                    </details>
+                                </section>
+                                <!-- Servizi e Misure Accreditate -->
+                                <div class="small fw-semibold text-muted text-uppercase mb-2">Servizi e Misure Offerte:</div>
+                                <div class="list-group mb-3 border rounded">
+                                    <div th:if="${#lists.isEmpty(profile.accreditedMeasures)}" class="list-group-item text-muted small text-center py-3">
+                                        Nessuna misura registrata per questa organizzazione.
+                                    </div>
+                                    <div th:each="m : ${profile.accreditedMeasures}" class="list-group-item py-2">
+                                        <div class="d-flex justify-content-between align-items-center">
+                                            <strong class="text-dark small" th:text="${m.title}">Pacco Alimentare</strong>
+                                            <span class="badge-code" th:text="${m.code}">MIS-01</span>
+                                        </div>
+                                        <div class="small text-muted" th:text="${m.description}">Distribuzione mensile beni...</div>
+                                    </div>
+                                </div>
+                                <details class="appointment-offering-editor mb-4">
+                                    <summary class="small fw-semibold">Aggiungi una misura offerta</summary>
+                                    <form method="post" class="mt-3" th:action="@{'/requests/organizations/' + ${profile.optId} + '/services'}">
+                                        <label class="form-label small w-100" th:for="${profile.optId + '-new-measure'}">Misura
+                                            <select name="measureCode" required class="form-select" th:id="${profile.optId + '-new-measure'}"><option value="">Scegli una misura</option><option th:each="m : ${measures}" th:value="${m.code}" th:text="${m.code + ' — ' + m.title}"></option></select>
+                                        </label>
+                                        <button type="submit" class="btn btn-primary btn-sm">Associa misura</button>
+                                    </form>
+                                </details>
+
+                                <!-- Incarichi operativi concreti eseguiti / in carico -->
+                                <div class="small fw-semibold text-muted text-uppercase mb-2">Incarichi Operativi Eseguiti e in Carico:</div>
+                                <div class="list-group border rounded" style="max-height: 220px; overflow-y: auto;">
+                                    <div th:if="${#lists.isEmpty(profile.assignedTasks)}" class="list-group-item text-muted small text-center py-3">
+                                        Nessun incarico affidato a questo erogatore.
+                                    </div>
+                                    <div th:each="task : ${profile.assignedTasks}" class="list-group-item py-2">
+                                        <div class="d-flex justify-content-between align-items-start">
+                                            <div>
+                                                <div class="text-dark fw-medium small" th:text="${task.description}">Beni di prima necessita per anziano solo.</div>
+                                                <div class="small text-muted mt-1">
+                                                    Inviata il <time th:datetime="${task.createdAt}" th:text="${#temporals.format(task.createdAt, 'dd/MM/yyyy HH:mm')}"></time> · Codice: <span class="badge-code" th:title="${task.code}" th:text="${task.displayCode}">REQ-2026-003</span> | 
+                                                    Misura: <span class="badge-code" th:text="${task.measureCode}">MIS-01</span>
+                                                </div>
+                                            </div>
+                                            <div>
+                                                <span class="badge-status" th:classappend="${task.progressBadgeClass}" th:data-stage="${task.stage.name()}" th:text="${task.progressLabel}"></span>
+                                            </div>
+                                        </div>
+                                        <div th:if="${task.outcomeNotes != null}" class="small text-muted mt-1 bg-light p-1 rounded">
+                                            <strong>Esito:</strong> <span th:text="${task.outcomeNotes}">Beni consegnati...</span>
+                                        </div>
+                                    </div>
+                                </div>
+
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Modale: Aggiungi Nuova Misura al Catalogo -->
+        <div class="modal fade" id="creaMisuraModal" tabindex="-1" aria-labelledby="creaMisuraLabel" aria-hidden="true">
+            <div class="modal-dialog">
+                <div class="modal-content">
+                    <form th:action="@{/requests/catalog/create}" method="post">
+                        <div class="modal-header">
+                            <h5 class="modal-title fw-bold" id="creaMisuraLabel">Aggiungi Nuova Misura al Catalogo</h5>
+                            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Chiudi"></button>
+                        </div>
+                        <div class="modal-body">
+                            <div class="mb-3">
+                                <label class="form-label fw-semibold small">Codice Identificativo Misura</label>
+                                <input type="text" name="code" class="form-control" placeholder="es. MIS-04" required>
+                                <div class="form-text small">Codice sintetico univoco della misura di servizio.</div>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label fw-semibold small">Titolo Misura / Servizio</label>
+                                <input type="text" name="title" class="form-control" placeholder="es. Orientamento e mediazione linguistica" required>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label fw-semibold small">Descrizione Dettagliata</label>
+                                <textarea name="description" class="form-control" rows="3" placeholder="Descrizione delle attività comprese nel servizio..."></textarea>
+                            </div>
+                            <details class="appointment-offering-editor my-3">
+                                <summary class="small fw-semibold">Associa erogatori (facoltativo)</summary>
+                                <div class="mt-3">
+                                    <p class="small text-muted">Seleziona le OPT o gli operatori che erogano la misura. Modalità e disponibilità saranno comunicate per il singolo incarico.</p>
+                                    <div class="appointment-provider-options mb-3">
+                                        <label th:each="org : ${optOrganizations}" class="d-flex gap-2 small py-1" th:for="${'new-measure-provider-' + org.id}"><input type="checkbox" name="providerOptIds" th:value="${org.id}" th:id="${'new-measure-provider-' + org.id}"><span th:text="${org.name + ' (' + org.id + ')'}"></span></label>
+                                    </div>
+                                </div>
+                            </details>
+                            <div class="form-check">
+                                <input class="form-check-input" type="checkbox" name="active" value="true" id="checkActiveCreate" checked>
+                                <label class="form-check-label small" for="checkActiveCreate">
+                                    Misura attiva e richiedibile immediatamente dalle OPT
+                                </label>
+                            </div>
+                        </div>
+                        <div class="modal-footer">
+                            <button type="button" class="btn btn-outline-secondary btn-sm" data-bs-dismiss="modal">Annulla</button>
+                            <button type="submit" class="btn btn-primary btn-sm">Salva Misura</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- Modale: Modifica Misura di Catalogo -->
+        <div class="modal fade" id="modificaMisuraModal" tabindex="-1" aria-labelledby="modificaMisuraLabel" aria-hidden="true">
+            <div class="modal-dialog">
+                <div class="modal-content">
+                    <form th:action="@{/requests/catalog/edit}" method="post">
+                        <div class="modal-header">
+                            <h5 class="modal-title fw-bold" id="modificaMisuraLabel">Modifica Misura di Catalogo</h5>
+                            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Chiudi"></button>
+                        </div>
+                        <div class="modal-body">
+                            <div class="mb-3">
+                                <label class="form-label fw-semibold small">Codice Misura</label>
+                                <input type="text" id="editMeasureCode" name="code" class="form-control bg-light" readonly>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label fw-semibold small">Titolo Misura / Servizio</label>
+                                <input type="text" id="editMeasureTitle" name="title" class="form-control" required>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label fw-semibold small">Descrizione Dettagliata</label>
+                                <textarea id="editMeasureDesc" name="description" class="form-control" rows="3"></textarea>
+                            </div>
+                            <div class="form-check">
+                                <input class="form-check-input" type="checkbox" name="active" value="true" id="editMeasureActive">
+                                <label class="form-check-label small" for="editMeasureActive">
+                                    Misura attiva e disponibile nel catalogo
+                                </label>
+                            </div>
+                        </div>
+                        <div class="modal-footer">
+                            <button type="button" class="btn btn-outline-secondary btn-sm" data-bs-dismiss="modal">Annulla</button>
+                            <button type="submit" class="btn btn-primary btn-sm">Salva Modifiche</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- Modale: Registra Nuova OPT / Operatore (Banco) -->
+        <div class="modal fade" id="registraOptModal" tabindex="-1" aria-labelledby="registraOptLabel" aria-hidden="true">
+            <div class="modal-dialog">
+                <div class="modal-content">
+                    <form th:action="@{/requests/register-opt}" th:object="${registerForm}" method="post">
+                        <div class="modal-header">
+                            <h5 class="modal-title fw-bold" id="registraOptLabel">Aggiungi Entità (OPT o Operatore)</h5>
+                            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Chiudi"></button>
+                        </div>
+                        <div class="modal-body">
+                            
+                            <!-- Menu a tendina per scegliere se aggiungere un'OPT o un Operatore autonomo -->
+                            <div class="mb-3">
+                                <label class="form-label fw-semibold small">Tipologia Entità da Creare</label>
+                                <select class="form-select form-select-sm" th:field="*{entityType}" id="selectEntityType" onchange="toggleEntityTypeFields(this.value)">
+                                    <option value="OPT">Organizzazione Partner Territoriale (OPT)</option>
+                                    <option value="OPERATORE">Operatore Esterno / Libero Professionista (P.IVA)</option>
+                                </select>
+                                <div class="form-text small">Scegli se censire un ente solidale (OPT) o un operatore autonomo esterno.</div>
+                            </div>
+
+                            <hr class="my-2">
+
+                            <!-- Campo Codice Identificativo -->
+                            <div class="mb-3">
+                                <label class="form-label fw-semibold small" id="labelOptId">Codice Identificativo OPT</label>
+                                <input type="text" class="form-control form-control-sm" id="inputOptIdText" th:field="*{optId}" placeholder="es. OPT-21" required>
+                                <div class="form-text small" id="helpOptId">Codice univoco dell'organizzazione (es. OPT-21, OPT-22).</div>
+                            </div>
+
+                            <!-- Nome / Denominazione -->
+                            <div class="mb-3">
+                                <label class="form-label fw-semibold small" id="labelOptName">Denominazione Ente</label>
+                                <input type="text" class="form-control form-control-sm" th:field="*{optName}" id="inputOptName" placeholder="es. Croce del Soccorso Territoriale" required>
+                                <div class="form-text small" id="helpOptName">Nome completo della struttura o dell'operatore/P.IVA.</div>
+                            </div>
+
+                            <hr class="my-3">
+                            <div class="small fw-semibold text-muted text-uppercase mb-2">Credenziali di accesso</div>
+
+                            <div class="mb-3">
+                                <label class="form-label fw-semibold small">Username</label>
+                                <input type="text" class="form-control form-control-sm" th:field="*{username}" placeholder="es. operatore1" required>
+                            </div>
+
+                            <div class="mb-3">
+                                <label class="form-label fw-semibold small">Password</label>
+                                <input type="password" class="form-control form-control-sm" th:field="*{password}" placeholder="es. password" required>
+                                <div class="form-text small">Credenziali per accedere alla propria area riservata.</div>
+                            </div>
+
+                            
+
+                        <fieldset class="mt-3 mb-3"><legend class="h6">Indirizzo della sede in Campania</legend>
+<label class="form-label w-100">Via/piazza e numero civico<input th:field="*{address}" maxlength="250" required class="form-control" placeholder="Es. Via Roma 12"></label>
+<div class="row"><label class="form-label col-8">Comune<input th:field="*{city}" maxlength="100" required class="form-control"></label><label class="form-label col-4">CAP<input th:field="*{postcode}" pattern="[0-9]{5}" maxlength="5" required class="form-control"></label></div>
+
+
+
+<label class="small mt-2"><input type="checkbox" th:field="*{demo}"> Sede fittizia per dimostrazione</label></fieldset></div>
+                        <div class="modal-footer">
+                            <button type="button" class="btn btn-outline-secondary btn-sm" data-bs-dismiss="modal">Annulla</button>
+                            
+<button type="submit" class="btn btn-primary btn-sm fw-medium" id="btnSubmitEntity">Salva e Attiva</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+
+    </div>
+
+    <!-- ======================================================== -->
+    <!-- VISTA OPT & OPERATORE                                    -->
+    <!-- ======================================================== -->
+    <div th:if="${currentUser != null and currentUser.hasOptAccess()}">
+
+        <!-- 1. Richieste Inviate dalla mia OPT: Visibile ESCLUSIVAMENTE per le OPT (NON per gli Operatori) -->
+        <div class="card mb-4" th:if="${currentUser.opt and activeSection == 'requests'}">
+            <div class="card-header d-flex justify-content-between align-items-center py-3">
+                <h5 class="mb-0">Le tue richieste</h5>
+                <a href="/requests/new" class="btn btn-primary btn-sm fw-medium">+ Nuova Richiesta</a>
+            </div>
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead>
+                            <tr>
+                                <th>Codice</th>
+                                <th>Data invio</th>
+                                <th>Misura</th>
+                                <th>Fabbisogno</th>
+                                <th>Stato Avanzamento</th>
+                                <th class="text-end">Dettagli</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr th:if="${#lists.isEmpty(myRequests)}">
+                                <td colspan="6" class="p-0">
+                                    <div class="picus-empty-state">
+                                        <svg class="picus-empty-state-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M12 9v3m0 0v3m0-3h3m-3 0H9m12 0a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                                        </svg>
+                                        <div class="picus-empty-state-title">Nessuna richiesta inviata</div>
+                                        <div class="picus-empty-state-text">Non sono presenti richieste di supporto registrate per la tua organizzazione.</div>
+                                        <a href="/requests/new" class="btn btn-primary btn-sm fw-medium">
+                                            + Nuova Richiesta
+                                        </a>
+                                    </div>
+                                </td>
+                            </tr>
+                            <tr th:each="req : ${myRequests}">
+                                <td><span class="badge-code" th:title="${req.code}" th:text="${req.displayCode}">REQ-001</span></td>
+                                <td class="request-date"><time th:datetime="${req.createdAt}" th:text="${#temporals.format(req.createdAt, 'dd/MM/yyyy HH:mm')}"></time></td>
+                                <td><span class="badge-code" th:text="${req.measureCode}">MIS-01</span></td>
+                                <td>
+                                    <div class="text-truncate" style="max-width: 280px;" th:text="${req.description}">Descrizione...</div>
+                                    <div class="small text-muted d-flex align-items-center gap-1 mt-1">
+                                        <span th:if="${req.nucleoFamiliare}" class="badge bg-light text-secondary border py-0 px-1" style="font-size: 0.72rem;">
+                                            Famiglia (<span th:text="${req.peopleCount}"></span>)
+                                        </span>
+                                        <span th:unless="${req.nucleoFamiliare}" class="badge bg-light text-secondary border py-0 px-1" style="font-size: 0.72rem;">
+                                            Singolo
+                                        </span>
+                                        <span th:if="${req.originMunicipality != null and !req.originMunicipality.isBlank()}" class="small text-muted" th:text="${'· ' + req.originMunicipality}"></span>
+                                    </div>
+                                </td>
+                                <td>
+                                    <span class="badge-status" th:classappend="${req.requesterProgressBadgeClass}" th:data-stage="${req.stage.name()}" th:text="${req.requesterProgressLabel}"></span>
+                                </td>
+                                
+                                <td class="text-end">
+                                    <a th:href="@{'/requests/' + ${req.id}}" class="btn btn-outline-primary btn-sm py-1 px-2">Consulta</a>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Incarichi di Erogazione Assegnati dal Banco -->
+        <div class="card mb-4" th:if="${activeSection == 'tasks'}">
+            <div class="card-header py-3">
+                <h5 class="mb-0" th:text="${currentUser.operatore ? 'I tuoi incarichi' : 'Incarichi ricevuti'}">Incarichi di Erogazione Assegnati</h5>
+            </div>
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead>
+                            <tr>
+                                <th>Codice</th>
+                                <th>Data invio</th>
+                                <th>Misura da Erogare</th>
+                                <th>Incarico Operativo (Fabbisogno)</th>
+                                <th>Stato Incarico</th>
+                                <th>Note / Esito</th>
+                                <th class="text-end">Scheda Incarico</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr th:if="${#lists.isEmpty(assignedTasks)}">
+                                <td colspan="7" class="p-0">
+                                    <div class="picus-empty-state">
+                                        <svg class="picus-empty-state-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"></path>
+                                        </svg>
+                                        <div class="picus-empty-state-title">Nessun incarico assegnato per ora</div>
+                                        <div class="picus-empty-state-text"
+                                             th:text="${currentUser.operatore ? 'Quando il Banco ti assegnerà incarichi operativi in base alle tue competenze, compariranno in questa sezione.' : 'Quando il Banco assegnerà richieste operative alla tua OPT in base alle misure che svolgi, compariranno in questa sezione.'}">
+                                            Quando il Banco assegnerà richieste operative, compariranno in questa sezione.
+                                        </div>
+                                    </div>
+                                </td>
+                            </tr>
+                            <tr th:each="task : ${assignedTasks}">
+                                <td><span class="badge-code" th:title="${task.code}" th:text="${task.displayCode}">REQ-002</span></td>
+                                <td class="request-date"><time th:datetime="${task.createdAt}" th:text="${#temporals.format(task.createdAt, 'dd/MM/yyyy HH:mm')}"></time></td>
+                                <td><span class="badge-code" th:text="${task.measureCode}">MIS-01</span></td>
+                                <td class="text-truncate fw-medium text-dark" style="max-width: 280px;" th:text="${task.description}">Beni di prima necessita...</td>
+                                <td>
+                                    <span class="badge-status" th:classappend="${task.progressBadgeClass}" th:data-stage="${task.stage.name()}" th:text="${task.progressLabel}"></span>
+                                </td>
+                                <td class="small text-muted" th:text="${task.providerResponseNotes != null ? task.providerResponseNotes : (task.outcomeNotes != null ? task.outcomeNotes : task.progressLabel)}">Note</td>
+                                <td class="text-end">
+                                    <a th:href="@{'/requests/' + ${task.id}}" class="btn btn-outline-primary btn-sm py-1 px-2"
+                                       th:text="${task.status.name() == 'IN_PROGRAMMAZIONE' and task.assignmentStatus.name() == 'IN_ATTESA' ? 'Rispondi all’incarico' : 'Apri incarico'}">Apri incarico</a>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Sezione Competenze: Servizi e Misure Svolte (Menu a Scomparsa) -->
+        <div class="card mb-4" th:if="${activeSection == 'services'}">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <div class="d-flex align-items-center gap-2">
+                    <h5 class="mb-0" th:text="${currentUser.operatore ? 'I servizi che offri' : 'I servizi della tua organizzazione'}">Servizi e Misure Svolte</h5>
+                    <span class="badge bg-light text-secondary border fw-normal" th:text="${(mySupportedCodes != null ? #lists.size(mySupportedCodes) : 0) + ' Servizi Abilitati'}">2 Servizi Abilitati</span>
+                </div>
+                <button type="button" class="btn btn-outline-primary btn-sm fw-medium" 
+                        data-bs-toggle="collapse" 
+                        data-bs-target="#collapseCompetenze" 
+                        aria-expanded="false" 
+                        aria-controls="collapseCompetenze"
+                        id="btnToggleCompetenze"
+                        onclick="toggleCompetenzeBtnText()">
+                    Modifica Competenze
+                </button>
+            </div>
+            
+            <div class="card-body">
+                <!-- Vista Compatta di Default: Misure attualmente attive -->
+                <div id="competenzeSummaryView" class="d-flex flex-wrap gap-2 align-items-center">
+                    <span class="small text-muted fw-semibold me-1">Misure abilitate:</span>
+                    <span th:if="${#lists.isEmpty(mySupportedCodes) and currentUser.operatore}"
+                          class="small text-muted fst-italic">
+                        Nessun servizio abilitato per ora. Clicca su Modifica Competenze per selezionare le misure che puoi erogare come operatore esterno.
+                    </span>
+                    <span th:if="${#lists.isEmpty(mySupportedCodes) and !currentUser.operatore}"
+                          class="small text-muted fst-italic">
+                        Nessun servizio abilitato per ora. Clicca su Modifica Competenze per selezionare le misure svolte.
+                    </span>
+                    <span th:each="m : ${measures}" 
+                          th:if="${mySupportedCodes != null and mySupportedCodes.contains(m.code)}" 
+                          class="badge bg-light text-dark border py-1 px-2 small">
+                        <strong class="text-primary" th:text="${m.code}">MIS-01</strong>: <span th:text="${m.title}">Titolo</span>
+                    </span>
+                </div>
+
+                <!-- Pannello a Scomparsa / Menu a Tendina per la Gestione Misure -->
+                <div class="collapse mt-3 pt-3 border-top" id="collapseCompetenze">
+                    <form th:action="@{/requests/my-measures}" method="post" id="formCompetenze">
+                        
+                        <!-- Barra Controlli Rapidi: Ricerca e Seleziona/Deseleziona -->
+                        <div class="row g-2 align-items-center mb-3">
+                            <div class="col-md-6">
+                                <input type="text" class="form-control form-control-sm" 
+                                       id="filterMeasureInput" 
+                                       placeholder="Cerca misura per codice o parola chiave..." 
+                                       onkeyup="filterMeasureList(this.value)">
+                            </div>
+                            <div class="col-md-6 d-flex justify-content-md-end gap-2">
+                                <button type="button" class="btn btn-outline-secondary btn-sm" onclick="selectAllMeasures(true)">Seleziona Tutte</button>
+                                <button type="button" class="btn btn-outline-secondary btn-sm" onclick="selectAllMeasures(false)">Deseleziona Tutte</button>
+                            </div>
+                        </div>
+
+                        <!-- Elenco Scrollabile Misure con Checkbox -->
+                        <div class="border rounded bg-light p-2 mb-3" style="max-height: 250px; overflow-y: auto;">
+                            <div th:each="m : ${measures}" class="measure-item-row p-2 border-bottom bg-white rounded mb-1">
+                                <div class="form-check">
+                                    <input class="form-check-input measure-checkbox" type="checkbox" 
+                                           name="supportedMeasures" 
+                                           th:value="${m.code}" 
+                                           th:id="'my_meas_' + ${m.code}"
+                                           th:checked="${mySupportedCodes != null and mySupportedCodes.contains(m.code)}">
+                                    <label class="form-check-label small d-block" th:for="'my_meas_' + ${m.code}">
+                                        <div class="d-flex justify-content-between align-items-center">
+                                            <span>
+                                                <strong class="badge-code" th:text="${m.code}">MIS-01</strong>
+                                                <span class="fw-semibold text-dark ms-1" th:text="${m.title}">Titolo</span>
+                                            </span>
+                                            <span class="badge bg-light text-muted border small">Misura di Catalogo</span>
+                                        </div>
+                                        <div class="text-muted small mt-1" th:text="${m.description}">Descrizione...</div>
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Barra Azioni: Chiudi / Salva -->
+                        <div class="d-flex justify-content-between align-items-center">
+                            <span class="small text-muted"
+                                  th:text="${currentUser.operatore ? 'Le misure selezionate definiscono i servizi per cui il Banco potrà assegnarti incarichi operativi sul territorio.' : 'Le misure selezionate definiscono i servizi per cui il Banco potrà assegnare incarichi alla tua OPT.'}">
+                                Le misure selezionate definiscono i servizi per cui il Banco potrà assegnare incarichi.
+                            </span>
+                            <div class="d-flex gap-2">
+                                <button type="button" class="btn btn-outline-secondary btn-sm" data-bs-toggle="collapse" data-bs-target="#collapseCompetenze" onclick="resetCompetenzeBtn()">
+                                    Chiudi
+                                </button>
+                                <button type="submit" class="btn btn-primary btn-sm fw-medium">
+                                    Salva Modifiche
+                                </button>
+                            </div>
+                        </div>
+
+                    </form>
+                </div>
+
+            </div>
+        </div>
+
+
+    </div>
+
+    <section th:if="${currentUser.hasOptAccess() and activeSection == 'services' and !#lists.isEmpty(mySupportedCodes)}" class="card mb-4">
+        <div class="card-header"><h2 class="h5 mb-0">Promemoria riservati per gli appuntamenti</h2></div>
+        <div class="card-body">
+            <p class="small text-muted">Salva i dati abituali dei tuoi servizi: sono visibili solo agli utenti della tua organizzazione. Per ogni incarico comunica le disponibilità effettive; questi promemoria non vengono inviati al Banco e non limitano le scelte del singolo appuntamento.</p>
+            <div th:each="m : ${measures}" th:if="${mySupportedCodes.contains(m.code)}" class="appointment-service-row">
+                <strong th:text="${m.title}"></strong> <span class="badge-code" th:text="${m.code}"></span>
+                <div th:replace="~{requests/appointment-settings :: editor(${'my-' + m.code}, ${currentUser.organizationId}, ${m.code}, ${myAppointmentSettings[m.code]})}"></div>
+            </div>
+        </div>
+    </section>
+</main>
+
+<!-- Script per la selezione rapida dell'OPT da parte del Banco e Modale Modifica Misura -->
+<script>
+function showOptProfile(optId) {
+    document.querySelectorAll('.opt-profile-panel').forEach(el => el.style.display = 'none');
+    const placeholder = document.getElementById('optProfilePlaceholder');
+
+    if (!optId) {
+        if (placeholder) placeholder.style.display = 'block';
+        return;
+    }
+
+    if (placeholder) placeholder.style.display = 'none';
+    const panel = document.getElementById('opt-details-' + optId);
+    if (panel) {
+        panel.style.display = 'block';
+    }
+}
+
+function openEditMeasureModal(btn) {
+    document.getElementById('editMeasureCode').value = btn.getAttribute('data-code');
+    document.getElementById('editMeasureTitle').value = btn.getAttribute('data-title');
+    document.getElementById('editMeasureDesc').value = btn.getAttribute('data-desc');
+    document.getElementById('editMeasureActive').checked = (btn.getAttribute('data-active') === 'true');
+    const modal = new bootstrap.Modal(document.getElementById('modificaMisuraModal'));
+    modal.show();
+}
+
+function toggleCompetenzeBtnText() {
+    const btn = document.getElementById('btnToggleCompetenze');
+    const collapseEl = document.getElementById('collapseCompetenze');
+    setTimeout(() => {
+        if (collapseEl.classList.contains('show')) {
+            btn.textContent = 'Chiudi Modifica';
+            btn.classList.remove('btn-outline-primary');
+            btn.classList.add('btn-outline-secondary');
+        } else {
+            btn.textContent = 'Modifica Competenze';
+            btn.classList.remove('btn-outline-secondary');
+            btn.classList.add('btn-outline-primary');
+        }
+    }, 350);
+}
+
+function filterMeasureList(query) {
+    const q = query.toLowerCase().trim();
+    document.querySelectorAll('.measure-item-row').forEach(row => {
+        const text = row.textContent.toLowerCase();
+        if (text.includes(q)) {
+            row.style.display = '';
+        } else {
+            row.style.display = 'none';
+        }
+    });
+}
+
+function selectAllMeasures(select) {
+    document.querySelectorAll('.measure-checkbox').forEach(cb => {
+        const parentRow = cb.closest('.measure-item-row');
+        if (!parentRow || parentRow.style.display !== 'none') {
+            cb.checked = select;
+        }
+    });
+}
+
+function resetCompetenzeBtn() {
+    const btn = document.getElementById('btnToggleCompetenze');
+    if (btn) {
+        btn.textContent = 'Modifica Competenze';
+        btn.classList.remove('btn-outline-secondary');
+        btn.classList.add('btn-outline-primary');
+    }
+}
+
+function filterCatalogTable(query) {
+    const q = query.toLowerCase().trim();
+    document.querySelectorAll('#catalogTable .catalog-row').forEach(row => {
+        const text = row.textContent.toLowerCase();
+        if (text.includes(q)) {
+            row.style.display = '';
+        } else {
+            row.style.display = 'none';
+        }
+    });
+}
+
+function toggleEntityTypeFields(type) {
+    const labelOptId = document.getElementById('labelOptId');
+    const inputOptId = document.getElementById('inputOptIdText');
+    const helpOptId = document.getElementById('helpOptId');
+    const labelOptName = document.getElementById('labelOptName');
+    const inputOptName = document.getElementById('inputOptName');
+    const helpOptName = document.getElementById('helpOptName');
+    const modalTitle = document.getElementById('registraOptLabel');
+    const btnSubmit = document.getElementById('btnSubmitEntity');
+
+    if (type === 'OPERATORE') {
+        modalTitle.textContent = 'Registra Operatore Esterno (P.IVA)';
+        labelOptId.textContent = 'Codice Operatore / P.IVA';
+        inputOptId.placeholder = 'es. OP-01 (oppure P.IVA)';
+        helpOptId.textContent = 'Codice identificativo autonomo per l\'operatore esterno.';
+        
+        labelOptName.textContent = 'Nome Professionista / Denominazione';
+        inputOptName.placeholder = 'es. Dott. Rossi - Assistente Sanitario';
+        helpOptName.textContent = 'Nome e cognome o ragione sociale dell\'operatore a partita IVA.';
+        
+        btnSubmit.textContent = 'Salva e Attiva Operatore';
+    } else {
+        modalTitle.textContent = 'Registra Nuova OPT';
+        labelOptId.textContent = 'Codice Identificativo OPT';
+        inputOptId.placeholder = 'es. OPT-21';
+        helpOptId.textContent = 'Codice univoco dell\'organizzazione (es. OPT-21, OPT-22).';
+        
+        labelOptName.textContent = 'Denominazione Ente';
+        inputOptName.placeholder = 'es. Croce del Soccorso Territoriale';
+        helpOptName.textContent = 'Denominazione della struttura unica.';
+        
+        btnSubmit.textContent = 'Salva e Attiva OPT';
+    }
+}
+</script>
+
+<div th:replace="~{layout/base :: scripts}"></div>
+</body>
+</html>

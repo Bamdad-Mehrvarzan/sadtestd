@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="it" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout/base :: head('PICUS - Appuntamenti')}"><title>PICUS - Appuntamenti</title></head>
+<body>
+<nav th:replace="~{layout/base :: navbar}"></nav>
+<main class="container mb-5" id="main-content">
+    <header class="workspace-heading"><div><p class="eyebrow">PICUS · Rete solidale</p><h1>Appuntamenti</h1><p class="text-muted mb-0">Consulta gli appuntamenti dei ticket chiusi, dal più recente per data dell’appuntamento.</p></div></header>
+    <section class="card workspace-section" aria-labelledby="closed-appointments-title">
+        <div class="card-header py-3"><h2 class="section-title" id="closed-appointments-title">Appuntamenti dei ticket chiusi</h2><p class="section-description">Apri il ticket per consultare i dettagli e lo storico della pratica.</p></div>
+        <div class="card-body p-0">
+            <div class="table-toolbar">
+                <div class="search-field"><label for="appointmentSearch">Cerca un appuntamento</label><input id="appointmentSearch" class="form-control" type="search" placeholder="Ticket, data, organizzazione o misura" data-search-for="appointmentsTable"></div>
+                <div><label for="appointmentModeFilter">Modalità</label><select id="appointmentModeFilter" class="form-select" data-status-for="appointmentsTable"><option value="">Tutte le modalità</option><option value="ONLINE">Online</option><option value="IN_SEDE">In sede</option></select></div>
+            </div>
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0" id="appointmentsTable" data-paginated data-page-size="8" data-pagination-label="Pagine degli appuntamenti">
+                    <thead><tr><th scope="col">Ticket</th><th scope="col">Data e ora</th><th scope="col">OPT richiedente</th><th scope="col">Misura</th><th scope="col">Erogatore</th><th scope="col">Modalità</th><th scope="col">Stato pratica</th><th scope="col" class="text-end">Azione</th></tr></thead>
+                    <tbody>
+                        <tr th:if="${#lists.isEmpty(closedAppointments)}"><td colspan="8"><div class="picus-empty-state"><div class="picus-empty-state-title">Nessun appuntamento da mostrare</div><p class="picus-empty-state-text">Gli appuntamenti appariranno qui quando il Banco chiude il relativo ticket.</p></div></td></tr>
+                        <tr th:each="ticket : ${closedAppointments}" th:with="appointment=${ticket.appointment}" data-table-row th:attr="data-status=${appointment.mode.name()}">
+                            <td><a th:href="@{'/requests/' + ${ticket.id}}" class="badge-code" th:text="${ticket.displayCode}"></a></td>
+                            <td class="appointment-list-date"><time th:datetime="${appointment.scheduledAt}" th:text="${#temporals.format(appointment.scheduledAt, 'dd/MM/yyyy · HH:mm')}"></time><small class="d-block text-muted">Ora italiana</small></td>
+                            <td><strong th:text="${appointmentOrganizationNames[ticket.optId]}"></strong></td>
+                            <td><span th:text="${appointmentMeasureTitles[ticket.measureCode]}"></span></td>
+                            <td><strong th:text="${appointmentOrganizationNames[ticket.assignedProviderOptId]}"></strong></td>
+                            <td><span class="appointment-list-mode" th:text="${appointment.mode.label}"></span></td>
+                            <td><span class="badge-status badge-status-completata">Pratica chiusa</span></td>
+                            <td class="text-end"><a th:href="@{'/requests/' + ${ticket.id}}" class="btn btn-outline-primary btn-sm" th:attr="aria-label=${'Apri ticket ' + ticket.displayCode}">Apri ticket</a></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </section>
+</main>
+<div th:replace="~{layout/base :: scripts}"></div>
+</body></html>

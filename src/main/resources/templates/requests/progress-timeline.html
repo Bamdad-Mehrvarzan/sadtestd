@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="it" xmlns:th="http://www.thymeleaf.org"><body>
+<section th:fragment="request-progress" th:if="${currentUser != null and currentUser.hasOptAccess()}" class="card request-progress-card mb-4" aria-labelledby="request-progress-title" th:data-current-stage="${request.stage.name()}">
+    <div class="card-header request-progress-heading">
+        <h2 id="request-progress-title" class="h5 mb-0">Avanzamento della richiesta</h2>
+        <span class="badge-status" th:classappend="${request.requesterProgressBadgeClass}" th:text="${request.requesterProgressLabel}"></span>
+    </div>
+    <div class="card-body">
+        <ol class="request-progress-track" aria-label="Stati della richiesta">
+            <li th:each="step : ${requestTimeline}" class="request-progress-step" th:classappend="${'is-' + step.state}"
+                th:data-step="${step.code}" th:attr="aria-current=${step.state == 'current' ? 'step' : null}">
+                <span class="request-progress-dot" aria-hidden="true"><span th:if="${step.state == 'done'}">✓</span><span th:if="${step.state == 'current'}">●</span><span th:if="${step.state == 'upcoming' or step.state == 'skipped'}">·</span></span>
+                <div class="request-progress-copy">
+                    <span class="request-progress-indicator" th:text="${step.state == 'current' ? 'Stato attuale' : (step.state == 'done' ? 'Completato' : (step.state == 'skipped' ? 'Non registrato' : 'Da raggiungere'))}"></span>
+                    <h3 th:text="${step.label}"></h3>
+                    <time th:if="${step.date != null}" th:datetime="${step.date}" th:text="${#temporals.format(step.date, 'dd/MM/yyyy · HH:mm')}"></time>
+                    <p th:text="${step.description}"></p>
+                </div>
+            </li>
+        </ol>
+        <div th:if="${currentUser.opt and #strings.equalsIgnoreCase(currentUser.organizationId, request.optId) and request.status.name() == 'INVIATA'}" class="request-progress-actions">
+            <form th:action="@{'/requests/' + ${request.id} + '/cancel'}" method="post">
+                <input type="hidden" name="reason" value="Annullata dall'OPT prima della presa in carico">
+                <button type="submit" class="btn btn-outline-secondary btn-sm">Annulla Richiesta</button>
+            </form>
+        </div>
+    </div>
+</section>
+</body></html>

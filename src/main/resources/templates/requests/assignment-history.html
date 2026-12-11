@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="it" xmlns:th="http://www.thymeleaf.org"><body>
+<li th:fragment="assignment-event(event)" class="ticket-event" th:classappend="${#strings.startsWith(event.action, 'Rifiutato') ? 'event-declined' : (#strings.startsWith(event.action, 'Accettato') ? 'event-accepted' : ((#strings.startsWith(event.action, 'Revocato') or #strings.startsWith(event.action, 'Sostituito')) ? 'event-revoked' : 'event-assigned'))}">
+    <div class="small text-muted" th:text="${#temporals.format(event.occurredAt, 'dd/MM/yyyy HH:mm:ss')}"></div>
+    <strong class="event-action" th:text="${event.action}"></strong>
+    <span class="small" th:text="${event.providerName}"></span> <span class="badge-org ms-1" th:text="${event.providerCode}"></span>
+    <p th:if="${event.notes != null and #strings.length(event.notes) <= 140}" class="event-notes" th:text="${event.notes}"></p>
+    <details th:if="${event.notes != null and #strings.length(event.notes) > 140}" class="banco-event-details"><summary>Dettagli</summary><p class="event-notes" th:text="${event.notes}"></p></details>
+</li>
+<section th:fragment="compact-history" th:if="${currentUser.banco}" class="card ticket-history" id="ticket-history">
+    <div class="card-header"><h2 class="section-title">Storico delle attività</h2></div>
+    <div class="card-body">
+        <p th:if="${#lists.isEmpty(assignmentHistory)}" class="small text-muted mb-0">Le assegnazioni, le risposte e gli appuntamenti compariranno qui in ordine cronologico.</p>
+        <ol th:unless="${#lists.isEmpty(recentAssignmentHistory)}" class="ticket-timeline banco-history-horizontal" tabindex="0" aria-label="Ultime operazioni in ordine cronologico">
+            <th:block th:each="event : ${recentAssignmentHistory}"><li th:replace="~{requests/assignment-history :: assignment-event(${event})}"></li></th:block>
+        </ol>
+        <details th:if="${!#lists.isEmpty(olderAssignmentHistory) or !#lists.isEmpty(request.appointments)}" class="banco-history-older">
+            <summary>Mostra eventi precedenti e appuntamenti <span class="small text-muted" th:if="${!#lists.isEmpty(olderAssignmentHistory)}" th:text="${'(' + #lists.size(olderAssignmentHistory) + ' eventi precedenti)'}"></span></summary>
+            <ol class="ticket-timeline banco-history-horizontal mt-3" tabindex="0" aria-label="Operazioni precedenti in ordine cronologico" th:if="${!#lists.isEmpty(olderAssignmentHistory)}">
+                <th:block th:each="event : ${olderAssignmentHistory}"><li th:replace="~{requests/assignment-history :: assignment-event(${event})}"></li></th:block>
+            </ol>
+            <section th:if="${!#lists.isEmpty(request.appointments)}" class="banco-appointment-history mt-3">
+                <h3 class="h6">Storico degli appuntamenti</h3>
+                <ol class="small mb-0"><li th:each="appointment : ${request.appointments}" class="mb-2">
+                    <strong th:text="${#temporals.format(appointment.scheduledAt, 'dd/MM/yyyy HH:mm')}"></strong> · <span th:text="${appointment.mode.label}"></span> · <span th:text="${appointment.providerOptId}"></span>
+                    <span th:if="${appointment.confirmed}"> — confermato</span><span th:unless="${appointment.confirmed}" th:text="${' — annullato: ' + appointment.cancellationReason}"></span>
+                </li></ol>
+            </section>
+        </details>
+    </div>
+</section>
+</body></html>

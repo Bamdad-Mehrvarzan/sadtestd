@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="it" xmlns:th="http://www.thymeleaf.org"><body>
+<section th:fragment="appointment-summary" th:if="${request.appointment != null}" class="card appointment-card mb-4" aria-labelledby="appointment-title" th:with="appointment=${request.appointment}">
+    <div class="card-header d-flex flex-wrap align-items-center justify-content-between gap-2">
+        <h2 id="appointment-title" class="h5 mb-0"><span class="appointment-confirmed-icon" aria-hidden="true">✓</span>Appuntamento confermato</h2>
+        <span class="appointment-mode-badge" th:text="${appointment.mode.label}">Online</span>
+    </div>
+    <div class="card-body">
+        <p class="appointment-date mb-2"><time th:datetime="${appointment.scheduledAt}" th:text="${#temporals.format(appointment.scheduledAt, 'dd/MM/yyyy · HH:mm')}"></time> <small class="text-muted">(ora italiana)</small></p>
+        <p class="appointment-provider">Erogatore: <strong th:text="${assignmentRecipient != null ? assignmentRecipient.name : appointment.providerOptId}"></strong> <span class="badge-org" th:text="${appointment.providerOptId}"></span></p>
+        <dl class="appointment-facts" th:if="${appointment.mode.name() == 'ONLINE' and (!#strings.isEmpty(appointment.platform) or !#strings.isEmpty(appointment.meetingUrl))}">
+            <div th:if="${!#strings.isEmpty(appointment.platform)}"><dt>Piattaforma</dt><dd th:text="${appointment.platform}"></dd></div>
+            <div th:if="${!#strings.isEmpty(appointment.meetingUrl)}"><dt>Link dell'appuntamento</dt><dd><a th:href="${appointment.meetingUrl}" th:text="${appointment.meetingUrl}" target="_blank" rel="noopener noreferrer"></a></dd></div>
+        </dl>
+        <dl class="appointment-facts" th:if="${appointment.mode.name() == 'IN_SEDE' and !#strings.isEmpty(appointment.address)}"><div><dt>Indirizzo</dt><dd th:text="${appointment.address}"></dd></div></dl>
+        <p th:if="${appointment.instructions != null}" class="small appointment-instructions"><strong>Indicazioni:</strong> <span th:text="${appointment.instructions}"></span></p>
+        <p class="appointment-summary-note mb-0" th:text="${!currentUser.banco and #strings.equalsIgnoreCase(currentUser.organizationId, request.assignedProviderOptId) ? 'Contatta l’assistito tramite email o telefono presenti nel ticket e concorda luogo oppure piattaforma e link dell’incontro.' : 'L’erogatore concorda direttamente con l’assistito luogo oppure piattaforma e link dell’incontro, usando i recapiti presenti nel ticket.'}"></p>
+        <section th:if="${request.pendingAppointmentChange != null}" class="alert alert-warning mt-3 mb-0" aria-labelledby="appointment-change-pending-title" th:with="change=${request.pendingAppointmentChange}">
+            <h3 id="appointment-change-pending-title" class="h6">Modifica richiesta</h3>
+            <p class="small mb-2">Da <strong th:text="${#strings.equalsIgnoreCase(change.requesterOrganization, request.optId) ? (requesterOrganization != null ? requesterOrganization.name : change.requesterOrganization) : (assignmentRecipient != null ? assignmentRecipient.name : change.requesterOrganization)}"></strong> <span th:text="${#strings.equalsIgnoreCase(change.requesterOrganization, request.optId) ? '(richiedente)' : '(erogatore)'}"></span> · <span th:text="${#temporals.format(change.requestedAt,'dd/MM/yyyy HH:mm')}"></span></p>
+            <p class="mb-2"><strong>Motivo:</strong> <span class="text-break" th:text="${change.reason}"></span></p>
+            <p th:if="${!#strings.isEmpty(change.alternatives)}"><strong>Disponibilità alternative:</strong> <span class="text-break" th:text="${change.alternatives}"></span></p>
+            <p class="small mb-0">L’appuntamento attuale resta confermato fino alla decisione del Banco.</p>
+            <div th:if="${currentUser.banco}" class="mt-3">
+                <a href="#appointment-editor" class="btn btn-primary" data-appointment-editor-link>Concorda nuova data</a>
+                <details class="mt-3" th:open="${changeDeclineReason != null}"><summary>Non accogliere la modifica</summary>
+                    <form method="post" th:action="@{/requests/{id}/appointment-changes/decline(id=${request.id})}" class="mt-3">
+                        <label for="change-decline-reason" class="form-label">Motivazione per i destinatari</label>
+                        <textarea id="change-decline-reason" name="reason" class="form-control" rows="2" required maxlength="1000" th:text="${changeDeclineReason}"></textarea>
+                        <button type="submit" class="btn btn-outline-danger mt-3">Conferma esito</button>
+                    </form>
+                </details>
+            </div>
+        </section>
+        <details th:if="${!currentUser.banco and currentUser.hasOptAccess() and request.appointmentEditable and request.pendingAppointmentChange == null}" class="mt-3 border-top pt-3" th:open="${changeFormOpen == true}">
+            <summary class="btn btn-outline-primary">Richiedi modifica</summary>
+            <form method="post" th:action="@{/requests/{id}/appointment-changes(id=${request.id})}" class="mt-3">
+                <p class="small text-muted">Il Banco valuterà la richiesta. L’appuntamento resta confermato fino a una nuova comunicazione. Non inserire dati personali dell’assistito.</p>
+                <label for="change-reason" class="form-label">Motivo della modifica</label>
+                <textarea id="change-reason" name="reason" class="form-control" rows="2" required maxlength="1000" th:text="${changeReason}"></textarea>
+                <label for="change-alternatives" class="form-label mt-3">Disponibilità alternative (facoltative)</label>
+                <textarea id="change-alternatives" name="alternatives" class="form-control" rows="2" maxlength="1000" placeholder="Indica giorni, fasce orarie e modalità possibili" th:text="${changeAlternatives}"></textarea>
+                <button type="submit" class="btn btn-primary mt-3">Invia richiesta al Banco</button>
+            </form>
+        </details>
+    </div>
+</section>
+<form th:fragment="editor" th:if="${currentUser.banco and request.appointmentEditable}" id="appointment-editor" class="card appointment-editor" method="post" th:action="@{'/requests/' + ${request.id} + '/appointments'}" th:object="${appointmentForm}" data-appointment-fields aria-labelledby="appointment-editor-title" th:attr="data-appointment-errors=${appointmentModalOpen == true}">
+    <div class="card-header"><h3 id="appointment-editor-title" class="section-title" th:text="${request.appointment != null ? 'Modifica appuntamento' : 'Concorda l’appuntamento'}"></h3></div>
+            <div class="card-body">
+                <div th:if="${appointmentModalOpen == true and errorMessage != null}" class="alert alert-danger small" role="alert" th:text="${errorMessage}"></div>
+                <p class="small text-muted">Ticket <strong th:text="${request.displayCode}"></strong> · <span th:text="${assignmentRecipient != null ? assignmentRecipient.name : request.assignedProviderOptId}"></span></p>
+                <input type="hidden" th:field="*{providerOptId}">
+                <details class="appointment-coordination-panel mb-3" open>
+                    <summary class="small fw-semibold">Preferenze e disponibilità comunicate</summary>
+                    <div class="mt-3" th:insert="~{requests/appointment-availability :: comparison}"></div>
+                </details>
+                <section class="appointment-schedule mb-4" data-appointment-schedule th:attr="data-min=${appointmentMinDate},data-provider-days=${#strings.listJoin(request.providerAppointmentAvailability.days,',')},data-requester-days=${#strings.listJoin(request.requesterAppointmentPreferences.days,',')}" aria-labelledby="appointment-schedule-title">
+                    <h3 id="appointment-schedule-title" class="h6 mb-3">Quando si svolge l'appuntamento</h3>
+                    <input type="hidden" th:field="*{scheduledAt}" data-schedule-value>
+                    <div class="appointment-schedule-fields">
+                        <div>
+                            <label class="form-label small" for="appointment-day">Data</label>
+                            <div class="appointment-day-control">
+                                <input type="text" id="appointment-day" class="form-control" data-schedule-day placeholder="gg/mm/aaaa" inputmode="numeric" maxlength="10" autocomplete="off" required aria-describedby="appointment-schedule-help">
+                                <button type="button" class="appointment-calendar-toggle" data-calendar-toggle aria-label="Apri calendario" aria-expanded="false" aria-controls="appointment-calendar">
+                                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M16 3v4M8 3v4M3 11h18"/></svg>
+                                </button>
+                            </div>
+                        </div>
+                        <div>
+                            <label class="form-label small" for="appointment-hour">Ora</label>
+                            <select id="appointment-hour" class="form-select" data-schedule-hour required><option value="">—</option></select>
+                        </div>
+                        <div>
+                            <label class="form-label small" for="appointment-minute">Minuti</label>
+                            <select id="appointment-minute" class="form-select" data-schedule-minute required><option value="">—</option></select>
+                        </div>
+                    </div>
+                    <div id="appointment-calendar" class="appointment-calendar" data-calendar hidden role="group" aria-label="Calendario appuntamento">
+                        <div class="appointment-calendar-heading">
+                            <button type="button" data-calendar-previous aria-label="Mese precedente">‹</button>
+                            <strong data-calendar-month aria-live="polite"></strong>
+                            <button type="button" data-calendar-next aria-label="Mese successivo">›</button>
+                        </div>
+                        <div class="appointment-calendar-weekdays" aria-hidden="true"><span>Lun</span><span>Mar</span><span>Mer</span><span>Gio</span><span>Ven</span><span>Sab</span><span>Dom</span></div>
+                        <div class="appointment-calendar-days" data-calendar-days></div>
+                        <div class="appointment-calendar-footer"><span>Seleziona il giorno</span><button type="button" data-calendar-today>Oggi</button></div>
+                    </div>
+                    <div class="appointment-calendar-legend" aria-label="Legenda disponibilità dei giorni">
+                        <span><i class="calendar-key calendar-key-compatible" aria-hidden="true"></i>Verde: giorni compatibili</span>
+                        <span><i class="calendar-key calendar-key-provider" aria-hidden="true"></i>Giallo: solo erogatore, da concordare</span>
+                        <small th:text="${request.providerAppointmentAvailability.days.isEmpty() ? 'Giorni non indicati dall’erogatore: disponibilità da concordare.' : 'Anche le altre date sono selezionabili, previo accordo.'}"></small>
+                    </div>
+                    <p id="appointment-schedule-help" class="small text-muted mt-2 mb-0">Scegli dal calendario oppure scrivi la data. Ora italiana.</p>
+                </section>
+                <fieldset class="mb-3"><legend class="form-label small fw-semibold">Modalità appuntamento</legend>
+                    <div class="appointment-mode-choices">
+                        <label class="appointment-mode-choice" for="appointment-online" th:classappend="${!appointmentOnlineAvailable ? 'is-unavailable' : ''}" th:attr="data-unavailable-reason=${!appointmentOnlineAvailable ? 'Non è possibile fissare un appuntamento online: l’erogatore non ha indicato questa disponibilità.' : null},tabindex=${!appointmentOnlineAvailable ? '0' : null},aria-disabled=${!appointmentOnlineAvailable ? 'true' : null},aria-describedby=${!appointmentOnlineAvailable ? 'appointment-mode-feedback' : null}">
+                            <input type="radio" id="appointment-online" th:field="*{mode}" value="ONLINE" required data-appointment-mode="ONLINE" th:disabled="${!appointmentOnlineAvailable}">
+                            <span><strong>Online</strong><small th:text="${appointmentOnlineAvailable ? 'Dettagli concordati dall’erogatore' : 'Non disponibile · Scopri perché'}"></small></span>
+                        </label>
+                        <label class="appointment-mode-choice" for="appointment-in-person" th:classappend="${!appointmentInPersonAvailable ? 'is-unavailable' : ''}" th:attr="data-unavailable-reason=${!appointmentInPersonAvailable ? 'Non è possibile fissare un appuntamento in sede: l’erogatore non ha indicato questa disponibilità.' : null},tabindex=${!appointmentInPersonAvailable ? '0' : null},aria-disabled=${!appointmentInPersonAvailable ? 'true' : null},aria-describedby=${!appointmentInPersonAvailable ? 'appointment-mode-feedback' : null}">
+                            <input type="radio" id="appointment-in-person" th:field="*{mode}" value="IN_SEDE" required data-appointment-mode="IN_SEDE" th:disabled="${!appointmentInPersonAvailable}">
+                            <span><strong>In sede</strong><small th:text="${appointmentInPersonAvailable ? 'Luogo concordato dall’erogatore' : 'Non disponibile · Scopri perché'}"></small></span>
+                        </label>
+                    </div>
+                    <p id="appointment-mode-feedback" class="appointment-mode-feedback small mt-3 mb-0" data-appointment-mode-feedback role="status" aria-live="polite" hidden></p>
+                </fieldset>
+                <p th:if="${!appointmentOnlineAvailable and !appointmentInPersonAvailable}" class="small text-danger" role="alert">L’erogatore non ha indicato una modalità disponibile. Concorda le disponibilità prima di confermare.</p>
+                <p class="small text-muted">Luogo, piattaforma e link vengono concordati dall’erogatore direttamente con l’assistito tramite email o telefono presenti nel ticket.</p>
+                <label class="form-label small w-100 mt-3" for="appointment-instructions">Note del Banco (facoltative)
+                    <textarea id="appointment-instructions" th:field="*{instructions}" rows="2" maxlength="1000" class="form-control" placeholder="Eventuali note organizzative"></textarea>
+                </label>
+                <div class="appointment-sharing-note small mt-3">Dopo la conferma, data, ora e modalità saranno visibili a richiedente ed erogatore. L’erogatore contatterà l’assistito per concordare i dettagli dell’incontro. Il servizio verrà completato con un’azione successiva.</div>
+            </div>
+            <div class="appointment-editor-actions"><a th:if="${request.appointment != null}" class="btn btn-outline-secondary" th:href="@{/requests/{id}(id=${request.id},panel='appointment')}">Annulla modifiche</a><button type="submit" class="btn btn-primary" th:text="${request.appointment == null ? 'Conferma appuntamento' : 'Salva modifiche'}"></button></div>
+</form>
+<section th:fragment="change-history" th:if="${!request.appointmentChanges.isEmpty()}" class="card mb-4">
+    <div class="card-header"><h3 class="h6 mb-0">Richieste di modifica appuntamento</h3></div>
+    <div class="card-body"><article th:each="change : ${request.appointmentChanges}" class="border-bottom pb-3 mb-3">
+        <h4 class="h6" th:text="${change.outcomeLabel}"></h4>
+        <p class="small text-muted"><span th:text="${change.requesterOrganization}"></span> · <span th:text="${#temporals.format(change.requestedAt,'dd/MM/yyyy HH:mm')}"></span></p>
+        <p><strong>Motivo:</strong> <span th:text="${change.reason}"></span></p>
+        <p th:if="${!#strings.isEmpty(change.alternatives)}"><strong>Alternative:</strong> <span th:text="${change.alternatives}"></span></p>
+        <p th:if="${change.resolvedAt != null}" class="mb-0"><strong th:text="${#temporals.format(change.resolvedAt,'dd/MM/yyyy HH:mm')}"></strong> · <span th:text="${change.resolution}"></span></p>
+    </article></div>
+</section>
+</body></html>

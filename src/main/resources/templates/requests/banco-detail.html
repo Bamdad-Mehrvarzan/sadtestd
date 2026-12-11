@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="it" xmlns:th="http://www.thymeleaf.org"><body>
+<main th:fragment="workspace" class="container mb-5 ticket-page ticket-case-page" id="main-content" data-ticket-workspace th:attr="data-ticket-panel=${ticketPanel},data-stage=${request.stage.name()}">
+    <a th:href="@{/requests}" class="ticket-back-link">← Torna alle richieste</a>
+    <div th:if="${successMessage}" class="alert alert-success alert-dismissible fade show" role="status"><span th:text="${successMessage}"></span><button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Chiudi messaggio"></button></div>
+    <div th:if="${errorMessage}" class="alert alert-danger alert-dismissible fade show" role="alert"><strong th:text="${errorMessage}"></strong><button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Chiudi messaggio"></button></div>
+    <header class="ticket-case-heading">
+        <div><h1 id="ticket-title">Pratica <span class="badge-code" th:text="${request.displayCode}"></span></h1><p th:text="${measure != null ? measure.title : request.measureCode}"></p></div>
+        <div class="ticket-header-actions"><span class="badge-status" th:classappend="${request.progressBadgeClass}" th:text="${request.progressLabel}"></span><button th:if="${request.readyToComplete}" type="button" class="btn btn-primary ticket-close-button" data-bs-toggle="modal" data-bs-target="#closeCaseModal">Chiudi pratica</button></div>
+    </header>
+    <div class="ticket-case-layout">
+        <nav class="ticket-case-menu" aria-label="Sezioni della pratica">
+            <a th:href="@{/requests/{id}(id=${request.id},panel='summary')}" data-ticket-link="summary" aria-controls="case-panel-summary" th:attr="aria-current=${ticketPanel == 'summary' ? 'page' : null}"><svg th:replace="~{requests/banco-detail :: section-icon('summary')}"></svg><span>Dettaglio richiesta</span></a>
+            <a th:href="@{/requests/{id}(id=${request.id},panel='assignment')}" data-ticket-link="assignment" aria-controls="case-panel-assignment" th:attr="aria-current=${ticketPanel == 'assignment' ? 'page' : null}"><svg th:replace="~{requests/banco-detail :: section-icon('assignment')}"></svg><span>Assegnazione erogatore</span></a>
+            <a th:href="@{/requests/{id}(id=${request.id},panel='appointment')}" data-ticket-link="appointment" aria-controls="case-panel-appointment" th:attr="aria-current=${ticketPanel == 'appointment' ? 'page' : null}"><svg th:replace="~{requests/banco-detail :: section-icon('appointment')}"></svg><span>Appuntamento</span></a>
+            <a th:href="@{/requests/{id}(id=${request.id},panel='history')}" data-ticket-link="history" aria-controls="case-panel-history" th:attr="aria-current=${ticketPanel == 'history' ? 'page' : null}"><svg th:replace="~{requests/banco-detail :: section-icon('history')}"></svg><span>Attività e storico</span></a>
+            <a th:href="@{/requests/{id}(id=${request.id},panel='actions')}" data-ticket-link="actions" aria-controls="case-panel-actions" th:attr="aria-current=${ticketPanel == 'actions' ? 'page' : null}"><svg th:replace="~{requests/banco-detail :: section-icon('actions')}"></svg><span>Altre azioni</span></a>
+            <div class="ticket-case-current"><span>Avanzamento</span><strong th:if="${bancoCurrentStep != null}" th:text="${bancoCurrentStep.label + ' · ' + bancoCurrentStep.number + ' di 5'}"></strong><strong th:unless="${bancoCurrentStep != null}">Pratica conclusa</strong></div>
+        </nav>
+        <div class="ticket-case-content">
+            <section class="ticket-case-next banco-workflow" aria-label="Prossimo passaggio" th:data-workflow-state="${bancoWorkflow.state}">
+                <div><h2 th:text="${request.status.final ? 'La pratica è conclusa' : (bancoWorkflow.state == 'INVIATA' ? 'Prendi in carico la richiesta' : (bancoWorkflow.state == 'DA_ASSEGNARE' or bancoWorkflow.state == 'DA_RIASSEGNARE' ? 'Scegli l’erogatore' : (bancoWorkflow.state == 'IN_ATTESA' ? 'Attendi la risposta dell’erogatore' : (request.appointment != null ? 'L’appuntamento è confermato' : 'Concorda l’appuntamento'))))}"></h2><p class="ticket-next-step" th:text="${request.nextStepLabel}"></p><p th:if="${bancoWorkflow.state == 'IN_ATTESA'}" class="small mb-0 mt-1">Solo l'OPT o l'operatore destinatario può accettare o rifiutare l'incarico.</p></div>
+                <div class="ticket-case-primary">
+                    <form th:if="${bancoWorkflow.state == 'INVIATA'}" method="post" th:action="@{'/requests/' + ${request.id} + '/start-review'}"><button type="submit" class="btn btn-primary banco-primary-action">Prendi in carico</button></form>
+                    <a th:if="${bancoWorkflow.state == 'DA_ASSEGNARE' or bancoWorkflow.state == 'DA_RIASSEGNARE'}" class="btn btn-primary banco-primary-action" th:href="@{/requests/{id}(id=${request.id},panel='assignment')}" data-ticket-link="assignment" th:text="${bancoWorkflow.state == 'DA_RIASSEGNARE' ? 'Riassegna erogatore' : 'Assegna erogatore'}"></a>
+                    <button th:if="${bancoWorkflow.state == 'IN_ATTESA'}" type="button" class="btn btn-secondary" disabled>In attesa dell'erogatore</button>
+                    <a th:if="${request.appointmentEditable and request.appointment == null}" class="btn btn-primary banco-primary-action ticket-appointment-button" th:href="@{/requests/{id}(id=${request.id},panel='appointment')}" data-ticket-link="appointment">Inserisci appuntamento</a>
+                    <a th:if="${request.appointment != null and !request.status.final}" class="btn btn-outline-primary" th:href="@{/requests/{id}(id=${request.id},panel='appointment')}" data-ticket-link="appointment">Vedi appuntamento</a>
+                    <span th:if="${request.status.final}" class="banco-workflow-ended" th:text="${request.status.name() == 'COMPLETATA' ? 'Ticket completato' : 'Ticket chiuso'}"></span>
+                </div>
+            </section>
+            <section id="case-panel-summary" data-ticket-panel="summary" th:hidden="${ticketPanel != 'summary'}" aria-labelledby="case-summary-title">
+                <div class="card ticket-summary"><div class="card-header"><h2 id="case-summary-title" class="section-title">Dettaglio richiesta</h2></div><div th:replace="~{requests/ticket-sections :: request-data}"></div></div>
+            </section>
+            <section id="case-panel-assignment" data-ticket-panel="assignment" th:hidden="${ticketPanel != 'assignment'}" aria-labelledby="case-assignment-title">
+                <div class="card"><div class="card-header"><h2 id="case-assignment-title" class="section-title">Assegnazione erogatore</h2></div><div class="card-body">
+                    <p th:if="${request.assignedProviderOptId == null}" class="mb-0" th:text="${request.status.name() == 'INVIATA' ? 'Prendi in carico la richiesta per poter individuare e assegnare un erogatore compatibile.' : (request.status.final ? 'Nessun erogatore assegnato a questa pratica.' : 'Scegli un erogatore dalla mappa o dall’elenco. Il destinatario dovrà accettare l’incarico.')} "></p>
+                    <div th:if="${request.assignedProviderOptId != null}">
+                        <span class="ticket-label" th:text="${request.assignmentStatus.name() == 'RIFIUTATO' ? 'Rifiutato da:' : 'Erogatore incaricato'}"></span><p class="ticket-case-provider"><strong th:text="${assignmentRecipient != null ? assignmentRecipient.name : 'Erogatore non presente in anagrafica'}"></strong><span class="badge-org" th:text="${request.assignedProviderOptId}"></span></p>
+                        <p th:if="${request.providerResponseNotes != null}" class="small">Motivo del rifiuto: <span th:text="${request.providerResponseNotes}"></span></p>
+                        <div th:if="${request.assignmentStatus.name() == 'ACCETTATO'}" class="ticket-case-availability"><h3 class="h6">Disponibilità comunicate dall’erogatore</h3><div th:replace="~{requests/appointment-availability :: values(${request.providerAppointmentAvailability})}"></div></div>
+                        <p th:if="${request.assignmentStatus.name() == 'IN_ATTESA'}" class="text-muted">Le disponibilità saranno visibili dopo l’accettazione dell’incarico.</p>
+                        <button th:if="${!request.status.final and request.assignmentStatus.name() != 'RIFIUTATO'}" type="button" class="btn btn-outline-primary ticket-manage-button" th:disabled="${!request.assignmentEditable}" data-bs-toggle="collapse" data-bs-target="#banco-management-actions" th:attr="aria-controls=${request.assignmentEditable ? 'banco-management-actions' : null}" aria-expanded="false">Gestisci incarico</button>
+                        <p th:if="${request.appointment != null}" class="ticket-case-lock small mb-0 mt-3">Assegnazione bloccata dopo la conferma dell’appuntamento.</p>
+                    </div>
+                    <div th:replace="~{requests/ticket-sections :: assignment-management}"></div>
+                    <div th:replace="~{requests/provider-selection :: provider-picker}"></div>
+                </div></div>
+            </section>
+            <section id="case-panel-appointment" data-ticket-panel="appointment" th:hidden="${ticketPanel != 'appointment'}" aria-labelledby="case-appointment-title">
+                <div class="ticket-case-section-heading"><h2 id="case-appointment-title">Appuntamento</h2><a th:if="${request.appointmentEditable and request.appointment != null}" class="btn btn-outline-primary ticket-appointment-button" th:href="@{/requests/{id}(id=${request.id},panel='appointment')} + '#appointment-editor'" data-appointment-editor-link>Modifica appuntamento</a></div>
+                <div th:replace="~{requests/appointment :: appointment-summary}"></div>
+                <div th:if="${request.appointment == null and !request.appointmentEditable}" class="card"><div class="card-body"><h3 class="h5" th:text="${request.status.final ? 'Nessun appuntamento confermato' : 'Appuntamento da concordare'}"></h3><p th:text="${request.status.final ? 'La pratica è conclusa. Gli eventuali appuntamenti annullati restano consultabili nello storico.' : (request.appointmentEditable ? 'L’erogatore ha accettato. Confronta le preferenze e le disponibilità dal pulsante Inserisci appuntamento.' : 'Il Banco potrà inserire l’appuntamento dopo l’accettazione dell’incarico da parte dell’erogatore.')} "></p></div></div>
+                <div th:replace="~{requests/appointment :: editor}"></div>
+            </section>
+            <section id="case-panel-history" data-ticket-panel="history" th:hidden="${ticketPanel != 'history'}" aria-labelledby="case-history-title">
+                <div class="ticket-case-section-heading"><h2 id="case-history-title" class="ticket-case-section-title">Attività e storico</h2><a class="btn btn-outline-primary btn-sm" th:href="@{/notifications(view='sent',ticket=${request.id})}">Conferme di lettura</a></div>
+                <section class="card ticket-case-progress mb-4" aria-labelledby="case-progress-title"><div class="card-header"><h3 id="case-progress-title" class="section-title">Avanzamento della pratica</h3></div><div class="card-body"><ol class="banco-workflow-steps" aria-label="Fasi del ticket"><li th:each="step : ${bancoWorkflow.steps}" class="banco-workflow-step" th:classappend="${'is-' + step.state}" th:attr="aria-current=${step.state == 'current' ? 'step' : null}"><span class="banco-workflow-dot" aria-hidden="true" th:text="${step.state == 'done' ? '✓' : step.number}"></span><span th:text="${step.label}"></span></li></ol></div></section>
+                <div th:replace="~{requests/assignment-history :: compact-history}"></div>
+<div th:replace="~{requests/appointment :: change-history}"></div>
+            </section>
+            <section id="case-panel-actions" data-ticket-panel="actions" th:hidden="${ticketPanel != 'actions'}" aria-labelledby="case-actions-title">
+                <div th:replace="~{requests/ticket-sections :: secondary-actions}"></div>
+            </section>
+            <p class="ticket-case-privacy">Note senza dati personali · recapiti solo nella sezione dedicata</p>
+        </div>
+    </div>
+</main>
+<svg th:fragment="section-icon(kind)" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+    <th:block th:switch="${kind}"><th:block th:case="'summary'"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9l-6-6Z"/><path d="M14 3v6h6M8 13h8M8 17h5"/></th:block><th:block th:case="'assignment'"><path d="m3 12 4-7 5 2 5-2 4 7-5 7-4-2-4 2-5-7Z"/><path d="m8 10 4-3 4 4-4 6m-5-5 5 5"/></th:block><th:block th:case="'appointment'"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 11h18"/></th:block><th:block th:case="'actions'"><path d="M4 6h16M4 12h16M4 18h16"/><circle cx="9" cy="6" r="2" fill="white"/><circle cx="15" cy="12" r="2" fill="white"/><circle cx="9" cy="18" r="2" fill="white"/></th:block><th:block th:case="'history'"><path d="M3 11a9 9 0 1 1 2.6 7M3 4v7h7m2-4v5l3 2"/></th:block></th:block>
+</svg>
+</body></html>

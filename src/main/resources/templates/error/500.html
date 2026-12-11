@@ -1,0 +1,10 @@
+<!DOCTYPE html>
+<html lang="it" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout/base :: head('PICUS - Operazione non disponibile')}"><title>PICUS</title></head>
+<body><main class="container py-5" id="main-content">
+    <section class="card mx-auto" style="max-width:640px"><div class="card-body p-4 p-md-5">
+        <p class="eyebrow">PICUS</p><h1 class="h3">Non è stato possibile completare l’operazione</h1>
+        <p>Riapri il ticket e verifica lo stato prima di riprovare. Se il problema persiste, contatta il Banco.</p>
+        <a class="btn btn-primary" th:href="@{/requests}">Torna alle richieste</a>
+    </div></section>
+</main></body></html>

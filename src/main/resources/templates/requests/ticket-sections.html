@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="it" xmlns:th="http://www.thymeleaf.org"><body>
+<div th:fragment="request-data" class="card-body">
+            <dl class="ticket-facts">
+                <div class="ticket-fact-requester"><dt>Richiedente</dt><dd><strong th:if="${requesterOrganization != null}" class="ticket-requester-name" th:text="${requesterOrganization.name}"></strong><span class="badge-org" th:text="${request.optId}"></span></dd></div>
+                <div class="ticket-fact-measure"><dt>Misura richiesta</dt><dd><strong th:if="${measure != null}" th:text="${measure.title}"></strong>
+                    <span class="badge-code ms-1" th:text="${request.measureCode}"></span></dd></div>
+                <div>
+                    <dt>Beneficiario</dt>
+                    <dd>
+                        <span th:if="${request.nucleoFamiliare}" class="badge bg-light text-dark border">
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="me-1 align-text-bottom">
+                                <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+                                <circle cx="9" cy="7" r="4"></circle>
+                                <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
+                                <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+                            </svg>
+                            <span th:text="${'Nucleo familiare (' + request.peopleCount + ' persone)'}">Nucleo familiare (4 persone)</span>
+                        </span>
+                        <span th:unless="${request.nucleoFamiliare}" class="badge bg-light text-dark border">
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="me-1 align-text-bottom">
+                                <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+                                <circle cx="12" cy="7" r="4"></circle>
+                            </svg>
+                            <span>Singola persona</span>
+                        </span>
+                    </dd>
+                </div>
+                <div th:if="${request.originMunicipality != null and !request.originMunicipality.isBlank()}">
+                    <dt>Comune dell’assistito</dt>
+                    <dd>
+                        <span class="fw-semibold text-dark" th:text="${request.originMunicipality}">Napoli</span>
+                    </dd>
+                </div>
+            </dl>
+            <section class="ticket-need" aria-labelledby="ticket-contact-title" th:if="${request.assistedPhone != null or request.assistedEmail != null}">
+                <h2 id="ticket-contact-title" class="h6">Recapiti dell’assistito</h2>
+                <p class="small text-muted">Per comunicare i dettagli dell’appuntamento all’assistito.</p>
+                <dl class="row mb-0">
+                    <div class="col-sm-6" th:if="${request.assistedPhone != null}"><dt class="small">Telefono</dt><dd><a th:href="${'tel:' + request.assistedPhone}" th:text="${request.assistedPhone}"></a></dd></div>
+                    <div class="col-sm-6" th:if="${request.assistedEmail != null}"><dt class="small">Email</dt><dd><a class="text-break" th:href="${'mailto:' + request.assistedEmail}" th:text="${request.assistedEmail}"></a></dd></div>
+                </dl>
+            </section>
+            <div th:replace="~{requests/appointment-availability :: requester-summary}"></div>
+            <div class="ticket-need"><span class="ticket-label">Fabbisogno</span><p class="mb-0" th:text="${request.description != null and !request.description.isBlank() ? request.description : 'Descrizione non presente'}"></p></div>
+            <p th:if="${request.outcomeNotes != null}" class="small mb-2 mt-3"><strong>Esito del Banco:</strong> <span th:text="${request.outcomeNotes}"></span></p>
+            <dl class="ticket-visible-dates">
+                <div><dt>Data di invio</dt><dd th:text="${#temporals.format(request.createdAt, 'dd/MM/yyyy HH:mm')}"></dd></div>
+                <div><dt>Ultimo aggiornamento</dt><dd th:text="${#temporals.format(request.updatedAt, 'dd/MM/yyyy HH:mm')}"></dd></div>
+            </dl>
+        </div>
+<section th:fragment="secondary-actions" th:if="${currentUser.banco}" class="ticket-secondary-action card mb-4">
+            <div class="card-header"><h2 id="case-actions-title" class="section-title">Altre azioni</h2></div>
+            <div class="card-body">
+            <section th:if="${!request.status.final}" class="banco-close-section mb-4">
+                <h3 class="h6">Chiudi senza erogazione</h3>
+                <p class="small text-muted">Conclude la richiesta. Per cambiare erogatore mantenendo aperto il ticket, usa Gestisci incarico.</p>
+                <form th:action="@{'/requests/' + ${request.id} + '/reject'}" method="post" onsubmit="return confirm('Confermi la chiusura definitiva del ticket senza erogazione?');">
+                    <label for="rejectReason" class="form-label small">Motivo della chiusura</label>
+                    <textarea id="rejectReason" name="reason" rows="2" maxlength="1000" required class="form-control mb-3"></textarea>
+                    <button type="submit" class="btn ticket-close-action">Chiudi ticket come rifiutato</button>
+                </form>
+            </section>
+            <p class="small text-muted mt-2">Eliminazione definitiva del ticket e del relativo storico.</p>
+        <form th:if="${currentUser != null and currentUser.banco}" 
+              th:action="@{'/requests/' + ${request.id} + '/delete'}" 
+              method="post" 
+              class="d-inline"
+              onsubmit="return confirm('Confermi l\'eliminazione definitiva della richiesta ' + /*[[${request.code}]]*/ 'selezionata' + ' dal database? L\'operazione non potrà essere annullata.');">
+            <button type="submit" class="btn btn-outline-danger btn-sm d-inline-flex align-items-center gap-1" title="Elimina definitivamente dal database">
+                <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                </svg>
+                <span>Elimina Richiesta</span>
+            </button>
+        </form>
+        </div>
+        </section>
+<div th:fragment="assignment-management">
+    <div id="banco-management-actions" class="collapse" th:if="${request.assignmentEditable and request.assignedProviderOptId != null and request.assignmentStatus.name() != 'RIFIUTATO'}">
+        <div class="banco-management-menu">
+            <a class="btn btn-outline-primary" href="#ticket-management" data-provider-selection-link>Cambia erogatore</a>
+            <button type="button" class="btn ticket-revoke-action" data-bs-toggle="collapse" data-bs-target="#revoke-panel" aria-expanded="false" aria-controls="revoke-panel">Revoca incarico</button>
+        </div>
+    </div>
+    <div id="revoke-panel" class="collapse" th:if="${request.assignmentEditable and request.assignedProviderOptId != null and request.assignmentStatus.name() != 'RIFIUTATO'}">
+        <div class="banco-workflow-form">
+            <h2 class="h6">Revoca incarico</h2>
+            <p class="small text-muted">Il ticket resta aperto con lo stesso codice. L'eventuale appuntamento viene annullato e mantenuto nello storico.</p>
+            <form method="post" th:action="@{'/requests/' + ${request.id} + '/revoke-assignment'}">
+                <label for="revokeReason" class="form-label small">Motivo della revoca</label>
+                <textarea id="revokeReason" name="reason" rows="2" maxlength="1000" required class="form-control mb-3"></textarea>
+                <button type="submit" class="btn btn-outline-warning">Revoca incarico e mantieni aperto il ticket</button>
+            </form>
+        </div>
+    </div>
+</div>
+</body></html>

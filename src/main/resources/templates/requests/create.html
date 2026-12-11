@@ -1,0 +1,496 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout/base :: head('PICUS - Nuova Richiesta')}">
+    <meta charset="UTF-8">
+    <title>PICUS - Nuova Richiesta</title>
+</head>
+<body>
+
+<nav th:replace="~{layout/base :: navbar}"></nav>
+
+<div class="container mb-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="mb-3">
+                <a href="/requests" class="btn btn-outline-secondary btn-sm">&larr; Torna all'elenco</a>
+            </div>
+
+            <div th:if="${errorMessage}" class="alert alert-danger alert-dismissible fade show shadow-sm" role="alert">
+                <strong th:text="${errorMessage}"></strong>
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+
+            <div class="card shadow-sm border-0" style="border-radius: 16px; overflow: hidden;">
+                <div class="card-header py-3 bg-white border-bottom">
+                    <h5 class="mb-0 text-dark fw-bold">Nuova Richiesta di Servizio</h5>
+                </div>
+                <div class="card-body p-4">
+                    <form th:action="@{/requests}" th:object="${form}" method="post" id="createRequestForm">
+                        
+                        <!-- Per utente OPT, l'organizzazione richiedente e bloccata sulla propria -->
+                        <div class="mb-3" th:if="${currentUser != null and currentUser.opt}">
+                            <label class="form-label fw-semibold small">Organizzazione Richiedente (OPT)</label>
+                            <input type="text" class="form-control bg-light" th:value="${currentUser.organizationId}" readonly>
+                            <input type="hidden" th:field="*{optId}" th:value="${currentUser.organizationId}">
+                        </div>
+
+                        <!-- Per utente BANCO, puo selezionare l'OPT per cui opera -->
+                        <div class="mb-3" th:if="${currentUser != null and currentUser.banco}">
+                            <label class="form-label fw-semibold small">Seleziona OPT</label>
+                            <select class="form-select" th:field="*{optId}">
+                                <option th:each="org : ${organizations}" 
+                                        th:if="${org.type == 'OPT'}"
+                                        th:value="${org.id}" 
+                                        th:text="${org.name + ' (' + org.id + ')'}">OPT-1</option>
+                            </select>
+                        </div>
+
+                        <!-- Misura dal Catalogo -->
+                        <div class="mb-4">
+                            <label class="form-label fw-semibold small">Misura Richiesta</label>
+                            <select class="form-select" th:field="*{measureCode}" required>
+                                <option value="">-- Seleziona una misura --</option>
+                                <option th:each="m : ${measures}" 
+                                        th:value="${m.code}" 
+                                        th:text="${m.code + ' - ' + m.title + ' (' + m.description + ')'}">MIS-01</option>
+                            </select>
+                            <div class="text-danger small mt-1" th:if="${#fields.hasErrors('measureCode')}" th:errors="*{measureCode}"></div>
+                        </div>
+
+                        <!-- Selezione Beneficiario: Singola Persona vs Nucleo Familiare (due icone) -->
+                        <div class="mb-4">
+                            <label class="form-label fw-semibold small d-block mb-1">
+                                Tipologia Beneficiario <span class="text-danger">*</span>
+                            </label>
+                            <span class="text-muted small d-block mb-2">Specifica se il servizio è destinato a una singola persona o a un intero nucleo familiare:</span>
+                            
+                            <div class="beneficiary-cards">
+                                <!-- Opzione 1: Singola persona -->
+                                <label class="beneficiary-card" id="cardSingle" for="typeSingle">
+                                    <input type="radio" th:field="*{beneficiaryType}" id="typeSingle" value="SINGOLO" onchange="handleBeneficiaryChange()">
+                                    <div class="beneficiary-icon" aria-hidden="true">
+                                        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                            <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+                                            <circle cx="12" cy="7" r="4"></circle>
+                                        </svg>
+                                    </div>
+                                    <div class="beneficiary-info">
+                                        <strong>Singola persona</strong>
+                                        <small>1 beneficiario individuale</small>
+                                    </div>
+                                    <div class="beneficiary-check" aria-hidden="true">
+                                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                                            <polyline points="20 6 9 17 4 12"></polyline>
+                                        </svg>
+                                    </div>
+                                </label>
+
+                                <!-- Opzione 2: Nucleo familiare -->
+                                <label class="beneficiary-card" id="cardFamily" for="typeFamily">
+                                    <input type="radio" th:field="*{beneficiaryType}" id="typeFamily" value="NUCLEO_FAMILIARE" onchange="handleBeneficiaryChange()">
+                                    <div class="beneficiary-icon" aria-hidden="true">
+                                        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                            <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+                                            <circle cx="9" cy="7" r="4"></circle>
+                                            <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
+                                            <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+                                        </svg>
+                                    </div>
+                                    <div class="beneficiary-info">
+                                        <strong>Nucleo familiare</strong>
+                                        <small>Famiglia con più persone</small>
+                                    </div>
+                                    <div class="beneficiary-check" aria-hidden="true">
+                                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                                            <polyline points="20 6 9 17 4 12"></polyline>
+                                        </svg>
+                                    </div>
+                                </label>
+                            </div>
+                        </div>
+
+                        <!-- Se Nucleo Familiare: Campo Numero Componenti (appare dinamicamente) -->
+                        <div class="mb-4" id="nucleoFamilyBox" style="display: none;">
+                            <div class="p-3 bg-light rounded-3 border">
+                                <label for="peopleCountInput" class="form-label fw-semibold small mb-1">
+                                    Numero Componenti del Nucleo Familiare <span class="text-danger">*</span>
+                                </label>
+                                <div class="row align-items-center g-2">
+                                    <div class="col-sm-4">
+                                        <input type="number" class="form-control" th:field="*{peopleCount}" id="peopleCountInput" min="1" max="25" placeholder="es. 3">
+                                    </div>
+                                    <div class="col-sm-8">
+                                        <span class="text-muted small">Indicare il totale delle persone che compongono la famiglia (almeno 2).</span>
+                                    </div>
+                                </div>
+                                <div class="text-danger small mt-1" th:if="${#fields.hasErrors('peopleCount')}" th:errors="*{peopleCount}"></div>
+                            </div>
+                        </div>
+
+                        <!-- Comune richiedente -->
+                        <div class="mb-4">
+                            <label for="originMunicipalityInput" class="form-label fw-semibold small mb-1">
+                                Comune richiedente
+                            </label>
+                            <div class="position-relative">
+                                <div class="input-group">
+                                    <span class="input-group-text bg-white text-muted">
+                                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                            <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
+                                            <circle cx="12" cy="10" r="3"></circle>
+                                        </svg>
+                                    </span>
+                                    <input type="text" class="form-control" th:field="*{originMunicipality}" id="originMunicipalityInput" maxlength="100" placeholder="Inserisci il comune richiedente" autocomplete="off">
+                                </div>
+                                <div id="comuniDropdown" class="comuni-dropdown-box" style="display: none;"></div>
+                            </div>
+                            <div class="form-text small text-muted">Indica il comune richiedente, sempre nel rispetto del principio di riservatezza.</div>
+                            <div class="text-danger small mt-1" th:if="${#fields.hasErrors('originMunicipality')}" th:errors="*{originMunicipality}"></div>
+                        </div>
+
+                        <section class="availability-form-section mb-4" aria-labelledby="assisted-contact-title">
+                            <h2 id="assisted-contact-title" class="h6">Recapiti dell’assistito</h2>
+                            <p id="assisted-contact-help" class="small text-muted">Compila almeno uno dei due campi. L’erogatore assegnato userà il recapito per comunicare i dettagli dell’appuntamento.</p>
+                            <div class="row g-3">
+                                <div class="col-md-6"><label for="assistedPhone" class="form-label fw-semibold small">Telefono</label>
+                                    <input id="assistedPhone" type="tel" th:field="*{assistedPhone}" class="form-control" autocomplete="off" maxlength="40" inputmode="tel" placeholder="Es. +39 333 1234567" aria-describedby="assisted-contact-help assisted-contact-error">
+                                </div>
+                                <div class="col-md-6"><label for="assistedEmail" class="form-label fw-semibold small">Email</label>
+                                    <input id="assistedEmail" type="email" th:field="*{assistedEmail}" class="form-control" autocomplete="off" maxlength="254" placeholder="Es. nome@esempio.it" aria-describedby="assisted-contact-help assisted-contact-error">
+                                </div>
+                            </div>
+                            <p id="assisted-contact-error" class="text-danger small mt-2 mb-0" th:text="${#fields.hasErrors('contactValid') ? #fields.errors('contactValid')[0] : ''}" role="status"></p>
+                            <p class="small text-muted mt-2 mb-0">I recapiti sono visibili nel ticket al Banco, all’OPT richiedente e all’erogatore assegnato. Non inserirli nelle note.</p>
+                        </section>
+
+                        <section class="availability-form-section mb-4" aria-labelledby="request-appointment-preferences">
+                            <h2 id="request-appointment-preferences" class="h6">Preferenze per l'appuntamento</h2>
+                            <p class="small text-muted">Indica le preferenze dell'assistito. Il Banco le userà insieme alle disponibilità dell'erogatore per organizzare l'appuntamento.</p>
+                            <div th:replace="~{requests/appointment-availability :: choices('requester', ${form}, ${null})}"></div>
+                        </section>
+                        <!-- Descrizione Fabbisogno / Note Anonime -->
+                        <div class="mb-4">
+                            <label class="form-label fw-semibold small">Descrizione Fabbisogno / Note Anonime</label>
+                            <textarea class="form-control" th:field="*{description}" rows="3" maxlength="1000" placeholder="Specificare la tipologia di bisogno (es. composizione nucleo, urgenza, bisogni alimentari o sanitari) senza inserire dati personali..."></textarea>
+                            <div class="text-danger small mt-1" th:if="${#fields.hasErrors('description')}" th:errors="*{description}"></div>
+                            <div class="form-text small text-muted">Non inserire nominativi o recapiti nelle note. Usa esclusivamente la sezione dedicata per telefono ed email.</div>
+                        </div>
+
+                        <div class="d-flex justify-content-end gap-2 pt-2 border-top">
+                            <a href="/requests" class="btn btn-outline-secondary btn-sm px-3">Annulla</a>
+                            <button type="submit" class="btn btn-primary btn-sm fw-medium px-4">Invia Richiesta</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .beneficiary-cards {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 14px;
+    }
+    .beneficiary-card {
+        border: 2px solid #dfe5d8;
+        border-radius: 14px;
+        padding: 14px 16px;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        background: #ffffff;
+        transition: all .2s ease;
+        position: relative;
+        user-select: none;
+    }
+    .beneficiary-card:hover {
+        border-color: #315b42;
+        background: #fafbf9;
+    }
+    .beneficiary-card.active {
+        border-color: #315b42;
+        background: #eaf1e5;
+        box-shadow: 0 4px 12px rgba(49, 91, 66, 0.12);
+    }
+    .beneficiary-card input[type="radio"] {
+        position: absolute;
+        opacity: 0;
+        pointer-events: none;
+    }
+    .beneficiary-icon {
+        width: 44px;
+        height: 44px;
+        border-radius: 12px;
+        background: #f0f4eb;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: #315b42;
+        flex-shrink: 0;
+        transition: all .2s ease;
+    }
+    .beneficiary-card.active .beneficiary-icon {
+        background: #315b42;
+        color: #ffffff;
+    }
+    .beneficiary-info strong {
+        display: block;
+        font-size: 14.5px;
+        color: #1e3f2b;
+        margin-bottom: 2px;
+    }
+    .beneficiary-info small {
+        display: block;
+        color: #64715d;
+        font-size: 12px;
+    }
+    .beneficiary-check {
+        margin-left: auto;
+        color: #315b42;
+        opacity: 0;
+        transform: scale(0.6);
+        transition: all .2s ease;
+    }
+    .beneficiary-card.active .beneficiary-check {
+        opacity: 1;
+        transform: scale(1);
+    }
+    @media (max-width: 576px) {
+        .beneficiary-cards {
+            grid-template-columns: 1fr;
+        }
+    }
+
+    /* Menu a tendina intelligente per i comuni della Campania (max 3 risultati sotto al campo) */
+    .comuni-dropdown-box {
+        position: absolute;
+        top: 100%;
+        left: 0;
+        right: 0;
+        background: #ffffff;
+        border: 1px solid #ccd5c3;
+        border-radius: 8px;
+        box-shadow: 0 6px 18px rgba(36, 61, 40, 0.12);
+        z-index: 1050;
+        margin-top: 3px;
+        overflow: hidden;
+    }
+    .comune-item {
+        padding: 9px 14px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        font-size: 13.5px;
+        cursor: pointer;
+        border-bottom: 1px solid #f2f4ef;
+        transition: background 0.15s ease;
+        color: #243d28;
+    }
+    .comune-item:last-child {
+        border-bottom: none;
+    }
+    .comune-item:hover, .comune-item.active {
+        background: #eaf1e5;
+        color: #1e3f2b;
+    }
+    .comune-item .comune-badge {
+        background: #e4ebd4;
+        color: #2e523b;
+        border-radius: 5px;
+        font-size: 11px;
+        font-weight: 600;
+        padding: 2px 7px;
+    }
+</style>
+
+<script th:src="@{/js/campania-comuni.js}"></script>
+<script>
+    function handleBeneficiaryChange() {
+        const typeFamily = document.getElementById('typeFamily');
+        const isFamily = typeFamily ? typeFamily.checked : false;
+        const cardSingle = document.getElementById('cardSingle');
+        const cardFamily = document.getElementById('cardFamily');
+        const familyBox = document.getElementById('nucleoFamilyBox');
+        const peopleInput = document.getElementById('peopleCountInput');
+
+        if (!peopleInput) return;
+
+        if (isFamily) {
+            if (cardFamily) cardFamily.classList.add('active');
+            if (cardSingle) cardSingle.classList.remove('active');
+            if (familyBox) familyBox.style.display = 'block';
+            peopleInput.min = '2';
+            if (!peopleInput.value || parseInt(peopleInput.value, 10) < 2) {
+                peopleInput.value = '2';
+            }
+            peopleInput.required = true;
+        } else {
+            if (cardSingle) cardSingle.classList.add('active');
+            if (cardFamily) cardFamily.classList.remove('active');
+            if (familyBox) familyBox.style.display = 'none';
+            peopleInput.min = '1';
+            peopleInput.value = '1';
+            peopleInput.required = false;
+        }
+    }
+
+    // Inizializzazione allo stato del form e gestione click
+    document.addEventListener('DOMContentLoaded', function() {
+        const typeFamily = document.getElementById('typeFamily');
+        const typeSingle = document.getElementById('typeSingle');
+        const cardSingle = document.getElementById('cardSingle');
+        const cardFamily = document.getElementById('cardFamily');
+        const form = document.getElementById('createRequestForm');
+        const assistedPhone = document.getElementById('assistedPhone');
+        const assistedEmail = document.getElementById('assistedEmail');
+        if (assistedPhone && assistedEmail) {
+            const validateContact = () => {
+                const missing = !assistedPhone.value.trim() && !assistedEmail.value.trim();
+                assistedPhone.setCustomValidity(missing ? 'Inserisci almeno un recapito: telefono oppure email.' : '');
+            };
+            assistedPhone.addEventListener('input', validateContact);
+            assistedEmail.addEventListener('input', validateContact);
+            form?.addEventListener('submit', validateContact);
+            validateContact();
+        }
+
+
+        if (typeFamily && typeFamily.checked) {
+            handleBeneficiaryChange();
+        } else if (typeSingle) {
+            typeSingle.checked = true;
+            handleBeneficiaryChange();
+        }
+
+        if (cardSingle) {
+            cardSingle.addEventListener('click', function() {
+                if (typeSingle) {
+                    typeSingle.checked = true;
+                    handleBeneficiaryChange();
+                }
+            });
+        }
+        if (cardFamily) {
+            cardFamily.addEventListener('click', function() {
+                if (typeFamily) {
+                    typeFamily.checked = true;
+                    handleBeneficiaryChange();
+                }
+            });
+        }
+
+        if (form) {
+            form.addEventListener('submit', function() {
+                const isFam = typeFamily ? typeFamily.checked : false;
+                const peopleInput = document.getElementById('peopleCountInput');
+                if (peopleInput && !isFam) {
+                    peopleInput.min = '1';
+                    peopleInput.value = '1';
+                    peopleInput.required = false;
+                }
+            });
+        }
+
+        // Suggerimenti intelligenti per il Comune (esattamente 3 risultati direttamente sotto)
+        const munInput = document.getElementById('originMunicipalityInput');
+        const munDropdown = document.getElementById('comuniDropdown');
+        let comuniList = window.CAMPANIA_COMUNI || [];
+        if (!comuniList.length) {
+            fetch('/geo/campania-comuni.json')
+                .then(r => r.ok ? r.json() : [])
+                .then(data => { comuniList = data; })
+                .catch(() => {});
+        }
+
+        const norm = s => (s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
+
+        function hideMunDropdown() {
+            if (munDropdown) {
+                munDropdown.style.display = 'none';
+                munDropdown.innerHTML = '';
+            }
+        }
+
+        function updateSuggestions() {
+            if (!munInput || !munDropdown || !comuniList.length) return;
+            const query = norm(munInput.value);
+            if (!query) {
+                hideMunDropdown();
+                return;
+            }
+
+            // 1. Inizia con la query
+            const starts = comuniList.filter(c => norm(c.n).startsWith(query));
+            // 2. Contiene la query
+            const contains = comuniList.filter(c => !norm(c.n).startsWith(query) && norm(c.n).includes(query));
+            // 3. Corrispondenza con sigla provincia (es. "av", "ce")
+            const prov = comuniList.filter(c => !norm(c.n).includes(query) && norm(c.p) === query);
+
+            // Esattamente i primi 3 risultati intelligenti
+            const matches = [...starts, ...contains, ...prov].slice(0, 3);
+
+            if (matches.length === 0) {
+                hideMunDropdown();
+                return;
+            }
+
+            munDropdown.innerHTML = '';
+            matches.forEach((c, idx) => {
+                const item = document.createElement('div');
+                item.className = 'comune-item' + (idx === 0 ? ' active' : '');
+                item.innerHTML = `<span><span style="color:#315b42; margin-right:6px;">📍</span><strong>${c.n}</strong></span> <span class="comune-badge">${c.p}</span>`;
+                item.addEventListener('click', () => {
+                    munInput.value = `${c.n} (${c.p})`;
+                    hideMunDropdown();
+                    munInput.focus();
+                });
+                munDropdown.appendChild(item);
+            });
+            munDropdown.style.display = 'block';
+        }
+
+        if (munInput) {
+            munInput.addEventListener('input', updateSuggestions);
+            munInput.addEventListener('focus', () => {
+                if (munInput.value.trim().length > 0) updateSuggestions();
+            });
+
+            munInput.addEventListener('keydown', (e) => {
+                if (!munDropdown || munDropdown.style.display === 'none') return;
+                const items = [...munDropdown.querySelectorAll('.comune-item')];
+                if (!items.length) return;
+                const activeIdx = items.findIndex(el => el.classList.contains('active'));
+
+                if (e.key === 'ArrowDown') {
+                    e.preventDefault();
+                    const next = activeIdx < items.length - 1 ? activeIdx + 1 : 0;
+                    items.forEach((it, i) => it.classList.toggle('active', i === next));
+                } else if (e.key === 'ArrowUp') {
+                    e.preventDefault();
+                    const prev = activeIdx > 0 ? activeIdx - 1 : items.length - 1;
+                    items.forEach((it, i) => it.classList.toggle('active', i === prev));
+                } else if (e.key === 'Enter') {
+                    if (activeIdx >= 0 && items[activeIdx]) {
+                        e.preventDefault();
+                        items[activeIdx].click();
+                    }
+                } else if (e.key === 'Escape') {
+                    hideMunDropdown();
+                }
+            });
+        }
+
+        document.addEventListener('click', (e) => {
+            if (munDropdown && !munDropdown.contains(e.target) && e.target !== munInput) {
+                hideMunDropdown();
+            }
+        });
+    });
+</script>
+
+<div th:replace="~{layout/base :: scripts}"></div>
+</body>
+</html>

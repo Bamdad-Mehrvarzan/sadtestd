@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="it" xmlns:th="http://www.thymeleaf.org"><body>
+<div th:fragment="choices(prefix, selection, settings)" class="availability-choices">
+    <fieldset><legend>Giorni della settimana</legend>
+        <div class="availability-checks availability-days">
+            <label th:each="day : ${appointmentWeekdays}" class="availability-choice" th:for="${prefix + '-day-' + day.key}">
+                <input type="checkbox" name="appointmentDays" th:id="${prefix + '-day-' + day.key}" th:value="${day.key}" th:checked="${selection.appointmentDays.contains(day.key)}">
+                <span th:text="${day.value}"></span>
+            </label>
+        </div>
+    </fieldset>
+    <fieldset><legend>Fasce orarie</legend>
+        <div class="availability-checks">
+            <label th:each="band : ${appointmentTimeBands}" class="availability-choice" th:for="${prefix + '-band-' + band.key}">
+                <input type="checkbox" name="appointmentTimeBands" th:id="${prefix + '-band-' + band.key}" th:value="${band.key}" th:checked="${selection.appointmentTimeBands.contains(band.key)}">
+                <span th:text="${band.value}"></span>
+            </label>
+        </div>
+    </fieldset>
+    <fieldset><legend th:text="${settings == null ? 'Modalità preferita' : 'Modalità gestibili per questo incarico'}">Modalità</legend>
+        <div class="availability-checks">
+            <label th:each="mode : ${appointmentModes}" class="availability-choice" th:for="${prefix + '-mode-' + mode.key}"
+                   th:with="unavailable=${settings != null and ((mode.key == 'ONLINE' and !settings.onlineAvailable) or (mode.key == 'IN_SEDE' and !settings.inPersonAvailable))}"
+                   th:classappend="${unavailable ? 'is-unavailable' : ''}">
+                <input type="checkbox" name="appointmentModes" th:id="${prefix + '-mode-' + mode.key}" th:value="${mode.key}" th:checked="${selection.appointmentModes.contains(mode.key)}" th:disabled="${unavailable}">
+                <span th:text="${mode.value}"></span>
+            </label>
+        </div>
+    </fieldset>
+    <p class="small text-muted mb-0">Puoi selezionare più opzioni. Le voci non indicate restano da concordare; l'orario preciso sarà fissato dal Banco.</p>
+</div>
+<dl th:fragment="values(availability)" class="availability-values">
+    <div><dt>Giorni</dt><dd th:text="${availability.daysLabel}"></dd></div>
+    <div><dt>Fasce orarie</dt><dd th:text="${availability.timeBandsLabel}"></dd></div>
+    <div><dt>Modalità</dt><dd th:text="${availability.modesLabel}"></dd></div>
+</dl>
+<section th:fragment="requester-summary" class="availability-requester-summary mt-3" aria-labelledby="requester-preferences-title">
+    <h2 id="requester-preferences-title" class="h6">Preferenze dell'assistito per l'appuntamento</h2>
+    <p th:if="${request.requesterAppointmentPreferences.unspecified}" class="small text-muted mb-0">Preferenze non indicate: da concordare.</p>
+    <div th:unless="${request.requesterAppointmentPreferences.unspecified}" th:insert="~{requests/appointment-availability :: values(${request.requesterAppointmentPreferences})}"></div>
+</section>
+<section th:fragment="comparison" class="availability-comparison" aria-label="Preferenze e disponibilità per fissare l'appuntamento">
+    <div class="availability-comparison-grid">
+        <div class="availability-party"><h3 class="h6">Preferenze dell'assistito</h3><div th:replace="~{requests/appointment-availability :: values(${request.requesterAppointmentPreferences})}"></div></div>
+        <div class="availability-party"><h3 class="h6">Disponibilità dell'erogatore</h3><div th:replace="~{requests/appointment-availability :: values(${request.providerAppointmentAvailability})}"></div></div>
+    </div>
+    <div class="availability-common" th:with="common=${request.commonAppointmentAvailability}">
+        <h3 class="h6">Opzioni da valutare per l'appuntamento</h3>
+        <div th:replace="~{requests/appointment-availability :: values(${common})}"></div>
+        <p th:if="${request.appointmentAvailabilityConflict}" class="small text-warning-emphasis mb-1" role="status">Alcune preferenze non coincidono con le disponibilità dell'erogatore. Concorda un'alternativa prima di fissare l'appuntamento.</p>
+        <p class="small text-muted mb-0">Se entrambe le parti hanno indicato una scelta, vengono mostrate le opzioni in comune. Le informazioni mancanti restano da concordare. Giorni e fasce sono indicazioni per il Banco, che concorda data e ora definitive.</p>
+    </div>
+</section>
+</body></html>
